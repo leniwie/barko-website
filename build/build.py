@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Static 1:1 rebuild of barko.at (English at /, German at /de/).
+
+python3 build.py                 -> images load from https://barko.at/wp-content/uploads/ (preview)
+python3 build.py --img /wp-content/uploads/   -> for the live server, once the uploads folder stays on the hosting
+"""
+import html, pathlib, sys, urllib.parse
+
+OUT = pathlib.Path(__file__).resolve().parent.parent / "site"
+IMG = "https://barko.at/wp-content/uploads/"
+if "--img" in sys.argv:
+    IMG = sys.argv[sys.argv.index("--img") + 1]
+MAIL = "office@barko.at"
+e = lambda s: html.escape(s, quote=True)
+
+# ---------------------------------------------------------------- data
+# shop order, front/back thumbnails, gallery, description block (copied from barko.at)
+P = [
+ ("dog-travel-bed-swamp", "Dog Travel Bed Swamp", 1, "2024/05/taschekhakimotiv-300x300.webp", "2024/05/taschekhakilogo-300x300.webp", ["2024/05/taschekhakimotiv.webp", "2024/05/taschekhakilogo.webp", "2024/05/taschekhakioffen.webp"]),
+ ("dog-poop-bag-dispenser-bear", "Dog Poop Bag Dispenser Bear", 0, "2026/05/gackisackerlbaerenmann_vo-300x300.webp", "2026/05/gackisackerlbaerenmann_hi-300x300.webp", ["2026/05/gackisackerlbaerenmann_vo.webp", "2026/05/gackisackerlbaerenmann_hi.webp"]),
+ ("winterwonderland-coat-red", "Dog Coat Winter Light Blue", 3, "2023/11/DSC_2035-Bearbeitet-300x300.png", "2023/11/DSC_2027-Bearbeitet-300x300.png", ["2023/11/DSC_2035-Bearbeitet.png", "2023/11/DSC_2027-Bearbeitet.png"]),
+ ("dog-travel-bed-teddy", "Dog Travel Bed Teddy", 1, "2024/05/taschedunkelblaumotiv-1-300x300.webp", "2024/05/taschedunkelblaulogo-1-300x300.webp", ["2024/05/taschedunkelblaumotiv-1.webp", "2024/05/taschedunkelblaulogo-1.webp", "2024/05/taschedunkelblauoffen.webp"]),
+ ("dog-raincoat-wormie", "Dog Raincoat Wormie", 2, "2023/12/regenmantel_blau_tropfen_2000x2000-300x300.png", "2023/12/regenmantel_blau_tropfen_seite2_2000x2000.png", ["2023/12/regenmantel_blau_tropfen_2000x2000.png", "2023/12/regenmantel_blau_tropfen_seite2_2000x2000.webp"]),
+ ("dog-coat-magic-black", "Dog Coat Magic Black", 3, "2023/11/DSC_2051-Bearbeitet-300x300.png", "2023/11/DSC_2054-Bearbeitet-300x300.png", ["2023/11/DSC_2051-Bearbeitet.png", "2023/11/DSC_2054-Bearbeitet.png"]),
+ ("dog-coat-fast-food-black", "Dog Coat Fast Food Black", 3, "2023/11/Maentel-Souldog-555-Bearbeitet-300x300.png", "2023/11/Maentel-Souldog-557-Bearbeitet-300x300.png", ["2023/11/Maentel-Souldog-555-Bearbeitet.png", "2023/11/Maentel-Souldog-557-Bearbeitet.png"]),
+ ("dog-collar-fruits-blue-red", "Dog Collar Fruits Blue Red Medium", 4, "2023/11/DSC_1911-300x300.png", "2023/11/DSC_1913-300x300.png", ["2023/11/DSC_1911.png", "2023/11/DSC_1913.png", "2023/11/DSC_1912.png", "2023/11/DSC_1831.png", "2023/11/DSC_1861.png"]),
+ ("dog-coat-marguerites-pug", "Dog Coat Marguerites (Pug Version)", 3, "2023/12/mantel_weinrot_margariten_2000x2000-300x300.png", "2023/12/mantel_weinrot_margariten_zweiteseite_2000x2000.png", ["2023/12/mantel_weinrot_margariten_2000x2000.png", "2023/12/mantel_weinrot_margariten_zweiteseite_2000x2000.webp", "2023/12/mantel_weinrot_margariten_innen_2000x2000.webp"]),
+ ("dog-collar-fruits-yellow-black-large-copy", "Dog Collar Fruits Light Blue Brown Large", 4, "2023/11/DSC_1891-300x300.png", "2023/11/DSC_1894-300x300.png", ["2023/11/DSC_1891.png", "2023/11/DSC_1894.png", "2023/11/DSC_1807.png", "2023/11/DSC_1804.png", "2023/11/DSC_1854.png"]),
+ ("dog-coat-succulents-pug-version", "Dog Coat Succulents (Pug Version)", 3, "2023/12/mantel_mint_kakteen_logoseite_2000x2000.webp", "2023/12/mantel_mint_kakteen_2000x2000.png", ["2023/12/mantel_mint_kakteen_logoseite_2000x2000.webp", "2023/12/mantel_mint_kakteen_2000x2000.webp"]),
+ ("dog-collar-fruits-black-small", "Dog Collar Fruits Black Small", 4, "2023/11/DSC_1900-300x300.png", "2023/11/DSC_1899-300x300.png", ["2023/11/DSC_1900.png", "2023/11/DSC_1899.png", "2023/11/DSC_1822.png", "2023/11/DSC_1841.png"]),
+ ("dog-poop-bag-dispenser-2", "Dog Poop Bag Dispenser Gadse", 0, "2026/05/gackisackerlgads_produktfoto_vo-300x300.webp", "2026/05/gackisackerlgads_produktfoto_hi-300x300.webp", ["2026/05/gackisackerlgads_produktfoto_vo.webp", "2026/05/gackisackerlgads_produktfoto_hi.webp"]),
+ ("dog-poop-bag-dispenser", "Dog Poop Bag Dispenser", 0, "2025/06/gackisackergacki-300x300.webp", "2025/06/gackisackergacki-300x300.webp", ["2025/06/gackisackergacki.webp"]),
+ ("dog-travel-bed-cloudy", "Dog Travel Bed Cloudy", 1, "2024/05/taschehellblaumotiv-300x300.webp", "2024/05/taschehellblaulogo-300x300.webp", ["2024/05/taschehellblaumotiv.webp", "2024/05/taschehellblaulogo.webp", "2024/05/taschehellblauoffen.webp"]),
+ ("dog-coat-forest", "Dog Coat Forest", 3, "2023/12/mantel_gruen_wald-300x300.png", "2023/12/mantel_gruen_wald_seite2-300x300.png", ["2023/12/mantel_gruen_wald.png", "2023/12/mantel_gruen_wald_seite2.png", "2023/12/mantel_gruen_wald_innen-copy.png"]),
+ ("leather-dogcollar-nightblue-medium", "Dog Collar Fruits Magenta Nightblue Medium", 4, "2023/11/DSC_1868-300x300.png", "2023/11/DSC_1871-300x300.png", ["2023/11/DSC_1868.png", "2023/11/DSC_1871.png", "2023/11/DSC_1879.png", "2023/11/DSC_1887.png", "2023/11/DSC_1851.png"]),
+ ("dog-coat-winter-light-blue-mini", "Dog Coat Winter Mini", 3, "2023/12/mantel_hellblau_eisbaer_seite2_2000x2000-300x300.png", "2023/12/mantel_hellblau_eisbaer_2000x2000-300x300.png", ["2023/12/mantel_hellblau_eisbaer_seite2_2000x2000.png", "2023/12/mantel_hellblau_eisbaer_2000x2000.png"]),
+ ("dog-coat-christmas-red", "Dog Coat Christmas Red", 3, "2023/11/DSC_2026-Bearbeitet-300x300.png", "2023/11/DSC_2024-Bearbeitet-300x300.png", ["2023/11/DSC_2026-Bearbeitet.png", "2023/11/DSC_2024-Bearbeitet.png"]),
+ ("dog-travel-bed-magenta", "Dog Travel Bed Magenta", 1, "2024/05/taschemagentamotiv-1-300x300.webp", "2024/05/taschemagentalogo-1-300x300.webp", ["2024/05/taschemagentamotiv-1.webp", "2024/05/taschemagentalogo-1.webp", "2024/05/taschemagentaoffen.webp"]),
+ ("dog-coat-swamp-khaki", "Dog Coat Swamp Khaki", 3, "2023/11/DSC_2047-Bearbeitet-300x300.png", "2023/11/DSC_2042-Bearbeitet-300x300.png", ["2023/11/DSC_2047-Bearbeitet.png", "2023/11/DSC_2042-Bearbeitet.png"]),
+ ("dog-collar-lawn-green", "Dog Collar Lawn Green", 4, "2023/11/DSC_1904-300x300.png", "2023/11/DSC_1906-300x300.png", ["2023/11/DSC_1904.png", "2023/11/DSC_1905.png", "2023/11/DSC_1906.png", "2023/11/DSC_1833.png"]),
+ ("dog-poop-bag-prosi", "Dog Poop Bag Dispenser Prosi", 0, "2024/05/gackisackerlprosiv2-300x300.webp", "2024/05/gackisackerlprosiv2-300x300.webp", ["2024/05/gackisackerlprosiv2.webp"]),
+ ("dog-poop-bag-dispenser-piggy", "Dog Poop Bag Dispenser Piggy", 0, "2024/12/gackisackerlschweindi-300x300.webp", "2024/12/gackisackerlschweindi-300x300.webp", ["2024/12/gackisackerlschweindi.webp"]),
+ ("dog-travel-bed-black", "Dog Travel Bed Black", 1, "2024/05/tascheschwarzlogo-300x300.webp", "2024/05/tascheschwarz-300x300.webp", ["2024/05/tascheschwarzlogo.webp", "2024/05/tascheschwarz.webp", "2024/05/tascheschwarzoffen.webp"]),
+ ("dog-collar-ocean-light-blue", "Dog Collar Ocean Light Blue", 4, "2023/11/DSC_1897-300x300.png", "2023/11/DSC_1895-300x300.png", ["2023/11/DSC_1897.png", "2023/11/DSC_1898.png", "2023/11/DSC_1896.png", "2023/11/DSC_1895.png", "2023/11/DSC_1834.png", "2023/11/DSC_1850.png"]),
+ ("dog-coat-cozy-rust", "Dog Coat Cozy Rust", 3, "2023/11/Maentel-Souldog-542-Bearbeitet-300x300.png", "2023/11/Maentel-Souldog-549-Bearbeitet-300x300.png", ["2023/11/Maentel-Souldog-542-Bearbeitet.png", "2023/11/Maentel-Souldog-549-Bearbeitet.png"]),
+ ("dog-collar-fruits-yellow-black-large", "Dog Collar Fruits Yellow Black Large", 4, "2023/11/DSC_1902-300x300.png", "2023/11/DSC_1903-300x300.png", ["2023/11/DSC_1902.png", "2023/11/DSC_1903.png", "2023/11/DSC_1815.png", "2023/11/DSC_1820.png", "2023/11/DSC_1853.png"]),
+]
+
+DESC = {
+ "en": [
+  '<p style="font-weight: 400">Dog poop bag holder and dispenser with a carabiner for easy attachment to leashes or handbags</p>\n<p style="font-weight: 400"><strong>Price List</strong></p>\n<p style="font-weight: 400">One Size: 28 €</p>\n<p style="font-weight: 400"><strong>Material</strong></p>\n<p style="font-weight: 400">Outer material: 100% polyester (softshell)</p>',
+  '<p style="font-weight: 400">Dog travel mat that is foldable into a shoulder bag. Suitable for small and medium-sized dogs.</p>\n<p style="font-weight: 400"><strong>Price List</strong></p>\n<p style="font-weight: 400">One Size: 110 €</p>\n<p style="font-weight: 400"><strong>Description</strong></p>\n<p style="font-weight: 400">This foldable bed transforms into a designer bag with ease, making it perfect for café terraces, car trips, or as a couch protector. It provides a familiar, comfortable spot for your dog, helping them quickly adapt to new settings.</p>\n<p style="font-weight: 400"><strong>Material</strong></p>\n<p style="font-weight: 400">Outer material: 100% polyester (softshell)</p>\n<p style="font-weight: 400">Padding: 100% polyester</p>',
+  '<p>The Winter Coat with unique hand-illustrated embroidery brings warm comfort to dogs of all sizes &#8211; from Chihuahuas to Great Danes.</p>\n<p><strong>Price List</strong></p>\n<p>Size 1 -3: 139€</p>\n<p>Size 4 &#8211; 6: 149€</p>\n<p>Size 7 &#8211; 9: 165€</p>\n<p><strong>Description</strong></p>\n<p>The Raincoat offers a solution for dogs with little undercoat, city dogs and/or dogs with joint diseases. Crafted from high-quality material with a soft cotton fleece lining, the coat provides warmth from the belly to the back without interfering with natural movements. The specialized Velcro fastener guarantees a secure fit. Custom tailoring is available for dogs beyond standard size range to ensure a perfect fit.</p>\n<p><strong>Material</strong></p>\n<p>Outer material: 100% polyester</p>\n<p>Inner lining: 100% cotton</p>',
+  '<p>The Winter Coat with unique hand-illustrated embroidery brings warm comfort to dogs of all sizes &#8211; from Chihuahuas to Great Danes.</p>\n<p><strong>Price List</strong></p>\n<p>Size 1 -3: 139€</p>\n<p>Size 4 &#8211; 6: 149€</p>\n<p>Size 7 &#8211; 9: 165€</p>\n<p><strong>Description</strong></p>\n<p>The Winter Coat offers a solution for dogs with little undercoat, city dogs and/or dogs with joint diseases. Crafted from high-quality Softshell material with padding and a soft cotton fleece lining, the coat provides warmth from the belly to the back without interfering with natural movements. The specialized Velcro fastener guarantees a secure fit. Custom tailoring is available for dogs beyond standard size range to ensure a perfect fit.</p>\n<p><strong>Material</strong></p>\n<p>Outer material: 100% polyester</p>\n<p>Inner lining: 100% cotton</p>',
+  '<p>Smooth leather dog collar with stainless steel buckle and interchangeable fabric cover</p>\n<p>Price list<br />\nSize S (24.5 – 33.5 cm): 50€<br />\nSize M (33.5 – 42.5 cm): 55€<br />\nSize L (43 – 49 cm): 60€</p>\n<p>Description<br />\nAll collars are handcrafted with a durable leather base and an interchangeable fabric cover. With lots of stylish and machine washable cover variations, you can easily customize your dog&#8217;s appearance to suit any occasion. Regular conditioning ensures that the leather collar will last for many years.</p>\n<p>Material<br />\nLeather: genuine cowhide leather<br />\nTextile Cover: 100% polyester</p>',
+ ],
+ "de": [
+  '<p>Gackisackerl-Halter und -Spender mit Karabiner zum einfachen Befestigen an Leine oder Handtasche</p>\n<p><strong>Preisliste</strong></p>\n<p>Einheitsgröße: 28 €</p>\n<p><strong>Material</strong></p>\n<p>Obermaterial: 100 % Polyester (Softshell)</p>',
+  '<p>Hunde-Reisedecke, die sich zu einer Umhängetasche falten lässt. Geeignet für kleine und mittelgroße Hunde.</p>\n<p><strong>Preisliste</strong></p>\n<p>Einheitsgröße: 110 €</p>\n<p><strong>Beschreibung</strong></p>\n<p>Dieses faltbare Bett verwandelt sich mühelos in eine Designertasche – perfekt für den Schanigarten, Autofahrten oder als Sofaschutz. Es bietet deinem Hund einen vertrauten, bequemen Platz und hilft ihm, sich schnell an neue Umgebungen zu gewöhnen.</p>\n<p><strong>Material</strong></p>\n<p>Obermaterial: 100 % Polyester (Softshell)</p>\n<p>Füllung: 100 % Polyester</p>',
+  '<p>Der Wintermantel mit einzigartiger, handillustrierter Stickerei schenkt Hunden aller Größen wohlige Wärme – vom Chihuahua bis zur Dogge.</p>\n<p><strong>Preisliste</strong></p>\n<p>Größe 1 – 3: 139€</p>\n<p>Größe 4 – 6: 149€</p>\n<p>Größe 7 – 9: 165€</p>\n<p><strong>Beschreibung</strong></p>\n<p>Der Regenmantel ist die Lösung für Hunde mit wenig Unterwolle, Stadthunde und/oder Hunde mit Gelenkerkrankungen. Aus hochwertigem Material mit weichem Baumwollfleece-Futter gefertigt, wärmt der Mantel vom Bauch bis zum Rücken, ohne die natürlichen Bewegungen einzuschränken. Der spezielle Klettverschluss sorgt für sicheren Halt. Für Hunde außerhalb der Standardgrößen fertigen wir gerne auf Maß, damit er perfekt passt.</p>\n<p><strong>Material</strong></p>\n<p>Obermaterial: 100 % Polyester</p>\n<p>Futter: 100 % Baumwolle</p>',
+  '<p>Der Wintermantel mit einzigartiger, handillustrierter Stickerei schenkt Hunden aller Größen wohlige Wärme – vom Chihuahua bis zur Dogge.</p>\n<p><strong>Preisliste</strong></p>\n<p>Größe 1 – 3: 139€</p>\n<p>Größe 4 – 6: 149€</p>\n<p>Größe 7 – 9: 165€</p>\n<p><strong>Beschreibung</strong></p>\n<p>Der Wintermantel ist die Lösung für Hunde mit wenig Unterwolle, Stadthunde und/oder Hunde mit Gelenkerkrankungen. Aus hochwertigem Softshell mit Wattierung und weichem Baumwollfleece-Futter gefertigt, wärmt der Mantel vom Bauch bis zum Rücken, ohne die natürlichen Bewegungen einzuschränken. Der spezielle Klettverschluss sorgt für sicheren Halt. Für Hunde außerhalb der Standardgrößen fertigen wir gerne auf Maß, damit er perfekt passt.</p>\n<p><strong>Material</strong></p>\n<p>Obermaterial: 100 % Polyester</p>\n<p>Futter: 100 % Baumwolle</p>',
+  '<p>Hundehalsband aus Glattleder mit Edelstahlschnalle und austauschbarem Stoffüberzug</p>\n<p>Preisliste<br />\nGröße S (24,5 – 33,5 cm): 50€<br />\nGröße M (33,5 – 42,5 cm): 55€<br />\nGröße L (43 – 49 cm): 60€</p>\n<p>Beschreibung<br />\nAlle Halsbänder werden in Handarbeit auf einer robusten Lederbasis mit austauschbarem Stoffüberzug gefertigt. Mit vielen stylischen, waschmaschinenfesten Überzügen kannst du den Look deines Hundes ganz einfach jedem Anlass anpassen. Bei regelmäßiger Pflege hält das Lederhalsband viele Jahre.</p>\n<p>Material<br />\nLeder: echtes Rindsleder<br />\nStoffüberzug: 100 % Polyester</p>',
+ ],
+}
+
+DE_TYPES = [("Dog Poop Bag Dispenser", "Gackisackerlspender"), ("Dog Travel Bed", "Hunde-Reisebett"),
+            ("Dog Raincoat", "Hunde-Regenmantel"), ("Dog Coat", "Hundemantel"), ("Dog Collar", "Hundehalsband")]
+DE_NAMES = {"Marguerites (Pug Version)": "Margeriten (Mops-Version)", "Succulents (Pug Version)": "Sukkulenten (Mops-Version)"}
+
+
+def pname(L, name):
+    if L == "en":
+        return name
+    for en, de in DE_TYPES:
+        if name.startswith(en):
+            rest = name[len(en):].strip()
+            rest = DE_NAMES.get(rest, rest)
+            return (de + " " + rest).strip()
+    return name
+
+
+THEMES = [("TEDDY", "Teddy", "rgb(7, 34, 69)", "2024/05/teddy.webp"),
+          ("MARGUERITES", "Margeriten", "rgb(86, 16, 46)", "2024/05/margueritas.webp"),
+          ("SUCCULENTS", "Sukkulenten", "rgb(117, 145, 129)", "2024/05/Group-11succulents.webp"),
+          ("CLOUDS", "Wolken", "rgb(63, 154, 218)", "2024/05/Group-12clouds.webp"),
+          ("SPRING", "Frühling", "rgb(204, 37, 117)", "2024/05/spring.webp"),
+          ("Swamp", "Sumpf", "rgb(63, 68, 46)", "2023/10/Sumpftiere.png"),
+          ("Cozy", "Cozy", "rgb(159, 58, 27)", "2023/10/Cozy.png"),
+          ("Winter", "Winter", "rgb(188, 206, 241)", "2023/10/Winter.png"),
+          ("Merry Christmas", "Frohe Weihnachten", "rgb(144, 8, 8)", "2023/10/Christmas.png"),
+          ("Fast Food", "Fast Food", "rgb(0, 0, 0)", "2023/10/FastFood.png")]
+
+T = {
+ "en": dict(nav=[("shop/", "Shop"), ("about/", "About"), ("themes/", "Themes"), ("contact/", "Contact")],
+            other="DE", imprint="Imprint", enter="Enter", back="Back", request="Request",
+            quote="„With passion for art and craftsmanship, our design label creates innovative dog accessories that optimally meet the needs of dogs. Hand illustrated machine embroidery adds aesthetics and uniqueness to a practical design. Every Product is handmade in Austria with high-quality and lots of love!“",
+            ph=("Name", "Email", "Type your message"), send="Send", sent="Your email program is opening. If not, write to office@barko.at",
+            imprint_h="IMPRINT", t_shop="Shop", t_about="About", t_themes="THEMES", t_contact="Contact", t_imprint="Imprint",
+            menu="Menu", prev="Previous image", next="Next image"),
+ "de": dict(nav=[("shop/", "Shop"), ("about/", "Über uns"), ("themes/", "Motive"), ("contact/", "Kontakt")],
+            other="EN", imprint="Impressum", enter="Enter", back="Zurück", request="Anfragen",
+            quote="„Mit Leidenschaft für Kunst und Handwerk entwirft unser Designlabel innovative Hundeaccessoires, die optimal auf die Bedürfnisse von Hunden abgestimmt sind. Handillustrierte Maschinenstickerei verleiht praktischem Design Ästhetik und Einzigartigkeit. Jedes Produkt wird in Österreich in hochwertiger Qualität und mit viel Liebe handgefertigt!“",
+            ph=("Name", "E-Mail", "Deine Nachricht"), send="Senden", sent="Dein E-Mail-Programm öffnet sich. Falls nicht, schreib an office@barko.at",
+            imprint_h="IMPRESSUM", t_shop="Shop", t_about="Über uns", t_themes="MOTIVE", t_contact="Kontakt", t_imprint="Impressum",
+            menu="Menü", prev="Vorheriges Bild", next="Nächstes Bild"),
+}
+
+BURGER = '<svg class="burger" viewBox="0 0 23.3 15" aria-hidden="true"><g fill="#CD2587"><path d="M1.4,3.4c2.3,0,4.5,0.1,6.8,0.2c1.1,0.1,2.2,0.1,3.3,0.1c0.5,0,1.2,0,1.7-0.2c0.5-0.1,0.9-0.4,1.4-0.6 c-0.3,0.1-0.5,0.1-0.8,0.2C15,2.9,16,3.5,17.1,3.5c1.2,0,2.3-0.1,3.5,0c0.8,0.1,1.6-0.2,1.8-1c0.2-0.7-0.2-1.7-1-1.8 c-1-0.1-2-0.3-2.9-0.3c-0.4,0-0.7,0.1-1.1,0.1c-0.3,0-0.6-0.1-1-0.1C15.7,0.2,14.9,0,14.2,0c-0.8,0-1.4,0.6-2.1,0.6 c-1.8,0.1-3.6,0-5.3-0.2C5,0.3,3.2,0.4,1.4,0.4C-0.5,0.4-0.5,3.4,1.4,3.4L1.4,3.4z"/><path d="M1.1,8.6c0.9,0.2,1.8,0.1,2.6,0c0.8,0,1.6-0.1,2.4-0.2c0.9,0,1.8,0,2.8,0c0.8,0.1,1.5,0.3,2.3,0.4 c1.4,0.1,2.9,0.2,4.4,0.2c1.6-0.1,3.2-0.3,4.8-0.3c1.9,0,1.9-3,0-3c-3,0-6,0.4-9,0.1C10.7,5.9,10,5.6,9.3,5.6 C8.5,5.5,7.7,5.5,6.9,5.5c-0.8,0-1.6,0.1-2.4,0.1c-0.5,0-0.9,0-1.4,0.1c-0.4,0-0.8,0.1-1.1,0.1C0.1,5.3-0.7,8.2,1.1,8.6L1.1,8.6z"/><path d="M2.6,14.7c1.5-0.5,3-0.9,4.6-0.5c1.6,0.4,3.1,0.6,4.7,0.7c1.8,0.2,3.5,0,5.2-0.3c1.6-0.2,3.2-0.1,4.8-0.1 c1.9,0,1.9-3,0-3c-1.6,0-3.2-0.1-4.8,0.1c-1.9,0.3-3.7,0.4-5.6,0.3c-0.8-0.1-1.6-0.1-2.4-0.3c-0.8-0.2-1.6-0.5-2.4-0.5 c-1.7-0.1-3.3,0.2-4.9,0.7C0,12.4,0.7,15.3,2.6,14.7L2.6,14.7z"/></g></svg>'
+CLOSE = '<svg class="x" viewBox="0 0 23.3 19" aria-hidden="true"><g fill="#CD2587"><path d="M3.8,17c-0.1,0.2,0.1,0,0.3-0.1c0.3-0.2,0.5-0.4,0.8-0.6c0.7-0.6,1.3-1.2,2.1-1.8c1.5-1.1,3-2.3,4.5-3.4 c1.5-1.1,3-2.2,4.3-3.5c1.2-1.2,2.6-2.3,4.1-3.2c1.7-1,0.2-3.6-1.5-2.6c-0.8,0.5-1.5,1.1-2.2,1.6c-0.8,0.6-1.6,1.1-2.3,1.8 c-1.4,1.4-3,2.6-4.6,3.8c-0.8,0.6-1.5,1.3-2.3,1.9C6,11.5,5.2,12,4.4,12.6c-0.7,0.5-1.5,1.3-2,1.7c-0.7,0.5-1.4,1-1.6,1.9 C0.5,18.1,3.4,18.9,3.8,17L3.8,17z"/><path d="M1.3,3c0.8,0.7,1.6,1.5,2.5,2.1c0.8,0.6,1.7,1.1,2.4,1.8c0.8,0.7,1.6,1.4,2.5,2c0.4,0.3,0.8,0.5,1.1,0.8 c0.4,0.4,0.7,0.7,1.1,1.1c0.8,0.5,1.6,1,2.4,1.6c0.6,0.5,1.3,0.9,1.7,1.4c0.6,0.9,1.4,1.6,2.1,2.4c0.6,0.8,1.6,1.3,2.5,1.9 c1.6,1,3.1-1.6,1.5-2.6c-0.4-0.3-0.9-0.6-1.3-0.9c-0.3-0.2-0.4-0.4-0.7-0.8c-0.6-0.8-1.3-1.6-2-2.3c-0.5-0.6-1.3-1.1-2-1.6 c-0.8-0.6-1.6-1.1-2.4-1.6c-0.7-0.5-1.2-1.2-1.9-1.7C9.9,6.1,9.2,5.5,8.4,4.8C7.6,4,6.7,3.4,5.8,2.8C5,2.2,4.2,1.5,3.4,0.9 c-0.6-0.5-1.5-0.6-2.1,0C0.8,1.4,0.7,2.5,1.3,3L1.3,3z"/></g></svg>'
+ARROW_L = '<svg viewBox="0 0 256 512" aria-hidden="true"><path d="M31.7 239l136-136c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9L127.9 256l96.4 96.4c9.4 9.4 9.4 24.6 0 33.9L201.7 409c-9.4 9.4-24.6 9.4-33.9 0l-136-136c-9.5-9.4-9.5-24.6-.1-34z"/></svg>'
+ARROW_R = '<svg viewBox="0 0 256 512" aria-hidden="true"><path d="M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34z"/></svg>'
+
+
+def img(path):
+    return IMG + path if IMG.startswith("http") or IMG.startswith("/") else IMG + path
+
+
+def write(rel, content):
+    p = OUT / rel / "index.html" if rel else OUT / "index.html"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")
+
+
+def page(L, rel, title, body, active=None, chrome=True):
+    """rel: path of this page relative to the language root ('' for home)."""
+    full = ("de/" if L == "de" else "") + rel
+    depth = full.count("/")
+    r = "../" * depth                 # to site root
+    home = r + ("de/" if L == "de" else "")
+    other = r + ("" if L == "de" else "de/") + rel
+    t = T[L]
+    en_href = r + rel
+    de_href = r + "de/" + rel
+    sw = (f'<div class="lsw"><a href="{de_href}" hreflang="de"{" class=on" if L == "de" else ""}>DE</a>'
+          f'<span>|</span><a href="{en_href}" hreflang="en"{" class=on" if L == "en" else ""}>EN</a></div>')
+    links = "".join(f'<a href="{home}{h}"{" class=on" if h == active else ""}>{x}</a>' for h, x in t["nav"])
+    head = f"""<!DOCTYPE html>
+<html lang="{'de-AT' if L == 'de' else 'en-US'}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<link rel="icon" href="{img('2022/08/dog-copy-100x100.png')}">
+<link rel="alternate" hreflang="en" href="{r}{rel}"><link rel="alternate" hreflang="de" href="{r}de/{rel}">
+<link rel="stylesheet" href="{r}assets/barko.css">
+</head>
+<body>
+"""
+    if not chrome:
+        return head + sw + body + "\n</body>\n</html>\n"
+    hdr = f"""<header class="hdr">
+ {sw}
+ <div class="box">
+  <nav class="nav" aria-label="Menu">{links}</nav>
+  <a class="logo" href="{home}"><img src="{r}assets/logo.png" width="175" height="36" alt="Barko"></a>
+  <button class="toggle" type="button" aria-label="{t['menu']}" aria-expanded="false">{BURGER}{CLOSE}</button>
+ </div>
+ <nav class="dd" aria-label="Menu">{links}</nav>
+</header>
+<main>
+"""
+    ftr = f"""</main>
+<footer class="ftr">
+ <img src="{img('2023/10/5-300x198.png')}" width="300" height="198" alt="">
+ <div class="fl"><a href="{home}impressum/">{t['imprint']}</a><a href="https://www.instagram.com/barko.at/" target="_blank" rel="noopener">Instagram</a></div>
+</footer>
+<script src="{r}assets/barko.js"></script>
+</body>
+</html>
+"""
+    return head + hdr + body + "\n" + ftr
+
+
+def build(L):
+    t = T[L]
+    pre = "de/" if L == "de" else ""
+    # Enter
+    r0 = "../" if L == "de" else ""
+    write(pre.rstrip("/"), page(L, "", "Barko – Designed for Dogs", f"""<div class="enter">
+ <img class="l1" src="{r0}assets/logo.png" width="150" height="31" alt="Barko">
+ <img class="l2" src="{img('2024/12/animation_enterpage_500px_pinkbg-1.gif')}" width="400" height="400" alt="">
+ <a class="btn" href="shop/">{t['enter']}</a>
+</div>""", chrome=False))
+
+    # Shop
+    items = "".join(
+        f'<div class="item"><div class="ic"><a class="front" href="../product/{s}/"><img src="{img(f)}" width="300" height="300" alt="{e(pname(L, n))}"></a>'
+        f'<a class="back" href="../product/{s}/" tabindex="-1"><img src="{img(b)}" width="300" height="300" alt="" loading="lazy"></a></div></div>'
+        for s, n, d, f, b, g in P)
+    write(pre + "shop", page(L, "shop/", f"{t['t_shop']} – Barko – Designed for Dogs",
+                             f'<div class="box shop"><div class="grid">{items}</div></div>', active="shop/"))
+
+    # Products
+    for s, n, d, f, b, g in P:
+        name = pname(L, n)
+        slides = "".join(f'<div class="slide"><img src="{img(x)}" alt="{e(name)}"{"" if k == 0 else " loading=lazy"}></div>' for k, x in enumerate(g))
+        thumbs = "".join(f'<button type="button" aria-label="{k + 1}"><img src="{img(x)}" alt="" loading="lazy"></button>' for k, x in enumerate(g))
+        arrows = (f'<button class="nav-arr prev" type="button" aria-label="{t["prev"]}">{ARROW_L}</button>'
+                  f'<button class="nav-arr next" type="button" aria-label="{t["next"]}">{ARROW_R}</button>') if len(g) > 1 else ""
+        subj = urllib.parse.quote(f"{t['request']}: {name}")
+        body = f"""<div class="box prod">
+ <div class="backw"><a class="back-btn" href="../../shop/">{t['back']}</a></div>
+ <div class="cols">
+  <div class="col left">
+   <div class="gal"><div class="stage">{arrows}<div class="track">{slides}</div></div></div>
+   <div class="thumbs">{thumbs}</div>
+  </div>
+  <div class="col right">
+   <h1 class="ptitle">{e(name)}</h1>
+   <div class="pdesc">{DESC[L][d]}</div>
+   <a class="req" href="mailto:{MAIL}?subject={subj}">{t['request']}</a>
+  </div>
+ </div>
+</div>"""
+        write(pre + "product/" + s, page(L, f"product/{s}/", f"{name} – Barko – Designed for Dogs", body))
+
+    # About
+    q = e(t["quote"])
+    body = f"""<section class="about-d"><div class="box row">
+ <div class="c1"><img src="{img('2023/10/magdalena-crop-234x300.jpg')}" width="234" height="300" alt=""></div>
+ <div class="c2"><div class="quote"><p><span>{q}</span></p></div>
+  <div class="dogos"><img src="{img('elementor/thumbs/dogos-qgrkzxvyos0zlt71b8zeze7vq57lz1qnr1m9sultgg.png')}" width="550" height="432" alt=""></div></div>
+</div></section>
+<section class="about-m">
+ <div class="img"><img src="{img('2023/10/magdalena-crop-234x300.jpg')}" width="234" height="300" alt=""></div>
+ <div class="txt"><div class="quote"><p><span>{q}</span></p></div>
+  <div class="dogos"><img src="{img('elementor/thumbs/dogos-qgrkzxvyos0zlt71b8zeze7vq57lz1qnr1m9sultgg.png')}" width="550" height="432" alt=""></div></div>
+</section>"""
+    write(pre + "about", page(L, "about/", f"{t['t_about']} – Barko – Designed for Dogs", body, active="about/"))
+
+    # Themes
+    body = "".join(f"""<section class="theme" style="background-color:{bg}"><div class="box"><img src="{img(src)}" alt="{e(en if L == 'en' else de)}"{'' if k == 0 else ' loading=lazy'}></div></section>
+<section class="tname"><div class="box"><h2>{e(en if L == 'en' else de)}</h2></div></section>
+""" for k, (en, de, bg, src) in enumerate(THEMES))
+    write(pre + "themes", page(L, "themes/", f"{t['t_themes']} – Barko – Designed for Dogs", body, active="themes/"))
+
+    # Contact
+    ph = t["ph"]
+    body = f"""<section class="contact"><div class="box">
+ <div class="c">
+  <h1 class="hello">hello : )</h1>
+  <form class="cform" data-subject="barko.at">
+   <div class="f"><label class="sr-only" for="f-name">{ph[0]}</label><input id="f-name" name="name" type="text" placeholder="{ph[0]}" autocomplete="name"></div>
+   <div class="f"><label class="sr-only" for="f-mail">{ph[1]}</label><input id="f-mail" name="email" type="email" placeholder="{ph[1]}" required autocomplete="email"></div>
+   <div class="f"><label class="sr-only" for="f-msg">{ph[2]}</label><textarea id="f-msg" name="message" rows="4" placeholder="{ph[2]}"></textarea></div>
+   <button type="submit">{t['send']}</button>
+   <div class="msg" role="status">{t['sent']}</div>
+  </form>
+ </div>
+ <div class="pic"><img src="{img('2023/10/4-1536x1244.png')}" width="1120" height="907" alt=""></div>
+</div></section>"""
+    write(pre + "contact", page(L, "contact/", f"{t['t_contact']} – Barko – Designed for Dogs", body, active="contact/"))
+
+    # Imprint
+    body = f"""<div class="box imprint">
+ <h2>{t['imprint_h']}</h2>
+ <div class="t">
+  <p><span>Magdalena Wallner</span></p>
+  <p><span>Zeinlhofergasse 6/15</span></p>
+  <p><span>1050 Wien</span></p>
+  <p><span><a href="mailto:{MAIL}">{MAIL}</a></span></p>
+  <p><span>+436643784396</span></p>
+ </div>
+</div>"""
+    write(pre + "impressum", page(L, "impressum/", f"{t['t_imprint']} – Barko – Designed for Dogs", body))
+
+
+if __name__ == "__main__":
+    build("en")
+    build("de")
+    print("built into", OUT)

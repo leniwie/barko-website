@@ -1,0 +1,166 @@
+/* Barko – static rebuild of barko.at (Elementor/Hello theme values copied 1:1) */
+@font-face{font-family:Loni;font-style:normal;font-weight:normal;font-display:auto;src:url(fonts/Loni.ttf) format("truetype")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:400;src:url(fonts/noto-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:700;src:url(fonts/noto-sans-latin-700-normal.woff2) format("woff2")}
+
+/* Hello Elementor base */
+*,:after,:before{box-sizing:border-box}
+html{line-height:1.15;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:1rem;font-weight:400;line-height:1.5;color:#333;background-color:#E7B0CB;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;cursor:url(cursor.png),auto}
+h1,h2,h3{margin-block-start:.5rem;margin-block-end:1rem;font-family:inherit;font-weight:500;line-height:1.2;color:inherit}
+p{margin-block-start:0;margin-block-end:.9rem}
+a{background-color:transparent;text-decoration:none;color:#c36}
+a:active,a:hover{color:#336}
+img{border-style:none;height:auto;max-width:100%;vertical-align:middle}
+strong{font-weight:bolder}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Boxed container: 1140px like the Elementor kit */
+.box{max-width:1140px;margin:0 auto;position:relative}
+
+/* ---------- Header (fixed) ---------- */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:99;background:#E7B0CB}
+.hdr .box{display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;gap:10px;padding:20px 0;height:86px}
+.nav{display:flex;align-items:center;margin:0 -6px}
+.nav a{display:block;font-family:Loni,sans-serif;font-size:22px;font-weight:400;line-height:20px;text-transform:uppercase;letter-spacing:3.2px;word-spacing:0;color:#fff;padding:13px 4px;margin:0 6px}
+.nav a:hover,.nav a:focus,.nav a.on{color:#CC2587}
+.nav .lang{margin-left:18px}
+.logo{padding-right:20px;display:flex;align-items:flex-start}
+.logo img{width:175px}
+.toggle{display:none;align-items:center;justify-content:center;width:33px;height:33px;padding:5.5px;border:0;border-radius:3px;background:rgba(0,0,0,.05);cursor:pointer;font-size:22px}
+.toggle svg{width:22px;height:auto;display:block;transition:transform .3s}
+.toggle:hover svg{transform:scale(1.1) rotate(5deg)}
+.toggle .x{display:none}
+.hdr.open .toggle .burger{display:none}.hdr.open .toggle .x{display:block}
+.dd{display:none;position:absolute;left:0;right:0;top:63px;background:#E7B0CB;z-index:100}
+.dd a{display:block;font-family:Loni,sans-serif;font-size:22px;line-height:20px;letter-spacing:3.2px;text-transform:uppercase;color:#fff;padding:10px 20px}
+.dd a:hover,.dd a:focus{color:#CC2587}
+.dd a.on{color:#fff}
+.hdr.open .dd{display:block}
+main{padding-top:86px}
+
+/* ---------- Footer ---------- */
+.ftr{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:30px 0 10px;position:relative;z-index:2}
+.ftr img{width:300px;margin-bottom:-35px}
+.ftr a{display:block;font-family:Loni,sans-serif;font-size:15px;font-weight:400;line-height:35px;letter-spacing:5.1px;text-transform:capitalize;color:#fff;padding:13px 20px}
+.ftr a:hover{color:#CC2587}
+
+/* ---------- Enter page ---------- */
+.enter{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:10px}
+.enter .l1{width:150px}
+.enter .l2{width:400px;max-width:80%}
+.enter .btn{display:inline-block;font-family:Loni,sans-serif;font-size:26px;font-weight:400;text-transform:uppercase;letter-spacing:5px;line-height:1;color:#fff;background:transparent;padding:12px 24px;border-radius:3px}
+.enter .btn:hover,.enter .btn:focus{color:#CC2587}
+
+/* ---------- Shop grid ---------- */
+.shop{padding:10px 10px 0}
+.grid{display:flex;flex-wrap:wrap;margin:0 -10px}
+.item{width:33.3333%;padding:10px;display:flex;justify-content:center}
+.ic{position:relative;width:300px;max-width:100%}
+.ic img{display:block;width:300px;height:auto;aspect-ratio:1;object-fit:contain}
+.ic .back{position:absolute;top:0;left:0;opacity:0}
+.ic:hover .back{opacity:1}.ic:hover .front{opacity:0}
+
+/* ---------- Product page ---------- */
+.prod{padding:10px 0 0}
+.backw{margin-bottom:-50px;position:relative;z-index:3}
+.back-btn{display:inline-block;position:relative;z-index:3;font-family:Loni,sans-serif;font-size:21px;font-weight:400;line-height:1;text-transform:uppercase;letter-spacing:3.5px;color:#fff;background:transparent;border:3px solid #D875AF;border-radius:50px;padding:10px 20px}
+.back-btn:hover{color:#fff}
+.cols{display:flex;margin-top:23px;padding:0 10px}
+.col{width:50%;padding:10px;display:flex;flex-direction:column}
+.col.left{justify-content:center}
+.col.right{width:calc(50% - 30px);background:#E144A0;border-radius:33px;margin:0 15px;padding:30px 25px;align-items:flex-start}
+.gal{position:relative;width:100%}
+.gal .stage{position:relative;overflow:hidden}
+.gal .track{display:flex;transition:transform .3s ease}
+.gal .slide{flex:0 0 100%;text-align:center}
+.gal .slide img{width:100%}
+.gal .nav-arr{position:absolute;top:50%;transform:translate(0,-50%);z-index:2;background:transparent;border:0;padding:0;width:16px;height:16px;color:#333;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gal .nav-arr.prev{left:10px}.gal .nav-arr.next{right:10px}
+.gal .nav-arr[disabled]{opacity:.35;cursor:auto}
+.gal .nav-arr svg{width:8px;height:16px;fill:currentColor}
+.thumbs{display:flex;gap:10px;margin-top:0}
+.thumbs button{flex:0 0 calc((100% - 30px)/4);padding:0;border:0;background:transparent;cursor:pointer;opacity:.5}
+.thumbs button.on{opacity:1}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:contain}
+.ptitle{font-family:Loni,sans-serif;font-size:30px;font-weight:100;text-transform:uppercase;line-height:37px;letter-spacing:.5px;color:#fff;margin:0 0 20px}
+.pdesc{font-family:"Noto Sans",sans-serif;font-size:13px;font-weight:400;line-height:1.5;color:#fff}
+.pdesc p{margin:0 0 .9rem}
+.req{display:inline-block;margin-top:20px;font-family:Loni,sans-serif;font-size:21px;font-weight:bold;line-height:1;text-transform:uppercase;letter-spacing:5px;color:#fff;background:transparent;border:3px solid #fff;border-radius:50px;padding:15px 30px;transition:all .3s}
+.req:hover,.req:focus{background:#CC2587;color:#fff}
+
+/* ---------- About ---------- */
+.about-d{margin-top:100px;position:relative;z-index:2}
+.about-d .row{display:flex}
+.about-d .c1{width:33.333%;padding:0;position:relative;z-index:2}
+.about-d .c1 img{margin-left:130px;width:234px;max-width:none}
+.about-d .c2{width:66.667%;padding:10px;position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center}
+.quote{position:relative;z-index:2;margin:87px 0 0 -37px;padding:0 277px 0 0;font-family:"Times New Roman",serif;font-size:28px;font-weight:700;font-style:italic;line-height:1.5;color:#fff}
+.quote p{margin:0}
+.dogos{position:relative;z-index:1;margin:-393px 188px 0 0;text-align:center}
+.dogos img{opacity:.19}
+.about-m{display:none}
+
+/* ---------- Contact ---------- */
+.contact{margin-bottom:-299px;position:relative}
+.contact .c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:10px}
+.hello{margin:25px 0;font-family:Loni,sans-serif;font-size:76px;font-weight:400;line-height:1;text-transform:uppercase;letter-spacing:2.9px;color:#fff;text-align:center}
+.cform{width:56%;margin-top:20px}
+.cform .f{margin-bottom:17px}
+.cform input,.cform textarea{display:block;width:100%;font-family:Loni,sans-serif;font-size:19px;font-weight:400;letter-spacing:3px;word-spacing:7px;color:#000;background:#F8E2ED;border:5px solid rgba(2,1,1,0);border-radius:20px;padding:6px 16px;line-height:1.4;outline:0}
+.cform input::placeholder,.cform textarea::placeholder{color:#000;opacity:.6}
+.cform textarea{resize:vertical}
+.cform button{font-family:Loni,sans-serif;font-size:27px;font-weight:500;line-height:27px;text-transform:uppercase;letter-spacing:4.5px;color:#fff;background:#E144A0;border:0;border-radius:20px;padding:16px 20px;cursor:inherit}
+.cform .msg{display:none;margin-top:14px;font-family:Loni,sans-serif;font-size:20px;color:#fff}
+.cform .msg.show{display:block}
+.contact .pic{position:relative;z-index:0;margin-top:-174px;padding:0 10px}
+.contact .pic img{width:100%}
+
+/* ---------- Themes ---------- */
+.theme{padding:30px 0}
+.theme .box{padding:0 10px}
+.theme img{width:100%}
+.tname{background:#fff;padding:50px 0}
+.tname h2{margin:0;font-family:Loni,sans-serif;font-size:20px;font-weight:600;line-height:1;text-transform:uppercase;color:#000;text-align:center}
+
+/* ---------- Imprint ---------- */
+.imprint{padding:10px 0 20px}
+.imprint h2{margin:0 0 20px;font-family:Loni,sans-serif;font-size:20px;font-weight:400;line-height:1;text-transform:capitalize;color:#fff}
+.imprint .t{font-family:"Noto Sans",sans-serif;font-size:13px;font-weight:400;line-height:11px;color:#fff}
+
+/* ---------- Tablet (Elementor breakpoint 1024) ---------- */
+@media (max-width:1024px){
+  .box{max-width:1024px}
+  .hdr .box{flex-direction:row-reverse;padding:0 20px;height:76px;align-items:center}
+  .hdr .nav{display:none}
+  .toggle{display:flex;margin-left:auto}
+  .logo{padding-right:0;align-items:center}
+  main{padding-top:76px}
+  .item{width:50%}
+  .shop{padding:10px 20px 0}
+  .prod{padding:10px 20px 0}
+}
+/* ---------- Mobile (767) ---------- */
+@media (max-width:767px){
+  .box{max-width:767px}
+  .shop{padding:0}
+  .grid{margin:0}
+  .cols{flex-direction:column;margin-top:60px;padding:0}
+  .col{width:100%}
+  .col.right{width:auto;margin:20px 15px 0}
+  .about-d{display:none}
+  .about-m{display:flex;flex-wrap:wrap;margin:50px 0 -45px;position:relative;z-index:2;padding:0 10px}
+  .about-m .img{width:100%;display:flex;justify-content:center}
+  .about-m .img img{margin-right:38px;width:234px}
+  .about-m .txt{width:100%;display:flex;flex-direction:column;justify-content:center;padding:10px;position:relative}
+  .about-m .quote{margin:0;padding:0}
+  .about-m .dogos{margin:-400px 0 0;text-align:center}
+  .cform{width:90%}
+  .imprint{padding:10px 20px 20px}
+}
+/* Sprachumschalter oben rechts + Instagram im Footer */
+.lsw{position:absolute;top:3px;right:20px;z-index:5;display:flex;align-items:center;gap:6px;font-family:Loni,sans-serif;font-size:13px;font-weight:400;line-height:1;letter-spacing:2px;text-transform:uppercase;color:#fff}
+.lsw a{color:#fff;padding:0}
+.lsw a:hover,.lsw a:focus,.lsw a.on{color:#CC2587}
+body>.lsw{position:fixed;top:14px}
+.ftr .fl{display:flex;flex-wrap:wrap;justify-content:center}

@@ -1,0 +1,39 @@
+# Schaltet die Website live auf barko.at.
+# Läuft NUR, wenn man ihn bewusst startet (Actions -> Live schalten -> Run workflow).
+# Der Ordner wp-content/uploads (alle Fotos) wird dabei nicht angefasst.
+name: Live schalten
+
+on:
+  workflow_dispatch:
+    inputs:
+      bestaetigung:
+        description: 'Zum Bestätigen "LIVE" eintippen'
+        required: true
+
+concurrency:
+  group: ftp-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    if: ${{ github.event.inputs.bestaetigung == 'LIVE' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Website neu bauen
+        run: python3 build/build.py
+
+      - name: Auf barko.at hochladen
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./site/
+          server-dir: ${{ vars.FTP_ROOT || '/' }}
+          state-name: .barko-live-sync.json
+          exclude: |
+            **/.git*
+            **/.git*/**

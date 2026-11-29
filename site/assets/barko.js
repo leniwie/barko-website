@@ -1,0 +1,51 @@
+(function () {
+  // Mobile menu toggle
+  var hdr = document.querySelector('.hdr');
+  var tg = document.querySelector('.toggle');
+  if (hdr && tg) tg.addEventListener('click', function () {
+    var open = hdr.classList.toggle('open');
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // Product gallery (slider with arrows + thumbnails)
+  var gal = document.querySelector('.gal');
+  if (gal) {
+    var track = gal.querySelector('.track');
+    var n = gal.querySelectorAll('.slide').length;
+    var prev = gal.querySelector('.prev'), next = gal.querySelector('.next');
+    var thumbs = document.querySelectorAll('.thumbs button');
+    var i = 0;
+    var go = function (k) {
+      i = Math.max(0, Math.min(n - 1, k));
+      track.style.transform = 'translateX(' + (-100 * i) + '%)';
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === n - 1;
+      thumbs.forEach(function (t, j) { t.classList.toggle('on', j === i); });
+    };
+    if (prev) prev.addEventListener('click', function () { go(i - 1); });
+    if (next) next.addEventListener('click', function () { go(i + 1); });
+    thumbs.forEach(function (t, j) { t.addEventListener('click', function () { go(j); }); });
+    go(0);
+  }
+
+  // Contact form: opens the visitor's email program (no data stored on the server)
+  var form = document.querySelector('.cform');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = form.querySelector('[name=name]').value.trim();
+    var mail = form.querySelector('[name=email]').value.trim();
+    var msg = form.querySelector('[name=message]').value.trim();
+    var body = msg + '\n\n' + name + (mail ? '\n' + mail : '');
+    var subj = form.getAttribute('data-subject') || 'barko.at';
+    form.querySelector('.msg').classList.add('show');
+    window.location.href = 'mailto:office@barko.at?subject=' + encodeURIComponent(subj + (name ? ' – ' + name : '')) + '&body=' + encodeURIComponent(body);
+  });
+})();
+
+/* Lokale Vorschau (Datei direkt geöffnet): Ordner-Links auf index.html umbiegen */
+if (location.protocol === 'file:') {
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var h = a.getAttribute('href');
+    if (!/^[a-z]+:/i.test(h) && !h.startsWith('#') && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
+  });
+}

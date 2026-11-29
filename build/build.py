@@ -63,6 +63,10 @@ DESC = {
  ],
 }
 
+# Alte Designs (Mäntel, Regenmantel) sind derzeit ausgeblendet. Zum Wieder-Anzeigen die Zahl aus HIDDEN_DESC entfernen.
+HIDDEN_DESC = {2, 3}
+P = [p for p in P if p[2] not in HIDDEN_DESC]
+
 DE_TYPES = [("Dog Poop Bag Dispenser", "Gackisackerlspender"), ("Dog Travel Bed", "Hunde-Reisebett"),
             ("Dog Raincoat", "Hunde-Regenmantel"), ("Dog Coat", "Hundemantel"), ("Dog Collar", "Hundehalsband")]
 DE_NAMES = {"Marguerites (Pug Version)": "Margeriten (Mops-Version)", "Succulents (Pug Version)": "Sukkulenten (Mops-Version)"}
@@ -91,13 +95,13 @@ THEMES = [("TEDDY", "Teddy", "rgb(7, 34, 69)", "2024/05/teddy.webp"),
           ("Fast Food", "Fast Food", "rgb(0, 0, 0)", "2023/10/FastFood.png")]
 
 T = {
- "en": dict(nav=[("shop/", "Shop"), ("about/", "About"), ("themes/", "Themes"), ("contact/", "Contact")],
+ "en": dict(nav=[("shop/", "Shop"), ("about/", "About"), ("contact/", "Contact")],
             other="DE", imprint="Imprint", enter="Enter", back="Back", request="Request",
             quote="„With passion for art and craftsmanship, our design label creates innovative dog accessories that optimally meet the needs of dogs. Hand illustrated machine embroidery adds aesthetics and uniqueness to a practical design. Every Product is handmade in Austria with high-quality and lots of love!“",
             ph=("Name", "Email", "Type your message"), send="Send", sent="Your email program is opening. If not, write to office@barko.at",
             imprint_h="IMPRINT", t_shop="Shop", t_about="About", t_themes="THEMES", t_contact="Contact", t_imprint="Imprint",
             menu="Menu", prev="Previous image", next="Next image"),
- "de": dict(nav=[("shop/", "Shop"), ("about/", "Über uns"), ("themes/", "Motive"), ("contact/", "Kontakt")],
+ "de": dict(nav=[("shop/", "Shop"), ("about/", "Über uns"), ("contact/", "Kontakt")],
             other="EN", imprint="Impressum", enter="Enter", back="Zurück", request="Anfragen",
             quote="„Mit Leidenschaft für Kunst und Handwerk entwirft unser Designlabel innovative Hundeaccessoires, die optimal auf die Bedürfnisse von Hunden abgestimmt sind. Handillustrierte Maschinenstickerei verleiht praktischem Design Ästhetik und Einzigartigkeit. Jedes Produkt wird in Österreich in hochwertiger Qualität und mit viel Liebe handgefertigt!“",
             ph=("Name", "E-Mail", "Deine Nachricht"), send="Senden", sent="Dein E-Mail-Programm öffnet sich. Falls nicht, schreib an office@barko.at",
@@ -266,6 +270,9 @@ def build(L):
 
 
 if __name__ == "__main__":
+    import shutil
+    for d in ("product", "de/product"):          # alte Produktseiten wegräumen
+        shutil.rmtree(OUT / d, ignore_errors=True)
     build("en")
     build("de")
     print("built into", OUT)

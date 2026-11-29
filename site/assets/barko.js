@@ -49,3 +49,15 @@ if (location.protocol === 'file:') {
     if (!/^[a-z]+:/i.test(h) && !h.startsWith('#') && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
   });
 }
+
+/* Shop: Produkte bei jedem Laden zufällig anordnen */
+(function () {
+  var g = document.querySelector('.shop .grid');
+  if (!g) return;
+  var items = Array.prototype.slice.call(g.children);
+  for (var i = items.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = items[i]; items[i] = items[j]; items[j] = t;
+  }
+  items.forEach(function (el) { g.appendChild(el); });
+})();

@@ -25,7 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Website neu bauen
-        run: python3 build/build.py
+        run: |
+          python3 -m pip install -q --break-system-packages pillow pillow-heif
+          python3 build/build.py
       - name: Vorschau nicht in Google anzeigen
         run: |
           find site -name index.html -exec sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8"><meta name="robots" content="noindex">|' {} +

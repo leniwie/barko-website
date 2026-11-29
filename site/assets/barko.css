@@ -165,3 +165,6 @@ main{padding-top:86px}
 .lsw a:hover,.lsw a:focus,.lsw a.on{color:#CC2587}
 body>.lsw{position:fixed;top:14px}
 .ftr .fl{display:flex;flex-wrap:wrap;justify-content:center}
+/* Ausverkauft-Hinweis */
+.so{position:absolute;top:12px;left:12px;z-index:2;font-family:Loni,sans-serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#fff;background:#CC2587;border-radius:20px;padding:5px 12px;pointer-events:none}
+.so-p{display:inline-block;margin:-8px 0 16px;font-family:Loni,sans-serif;font-size:17px;letter-spacing:3px;text-transform:uppercase;color:#E144A0;background:#fff;border-radius:20px;padding:5px 14px}

@@ -72,6 +72,111 @@ DE_TYPES = [("Dog Poop Bag Dispenser", "Gackisackerlspender"), ("Dog Travel Bed"
 DE_NAMES = {"Marguerites (Pug Version)": "Margeriten (Mops-Version)", "Succulents (Pug Version)": "Sukkulenten (Mops-Version)"}
 
 
+# ---------------------------------------------------------------- products from content/produkte
+# Jeder Ordner in content/produkte/ ist ein Produkt (Lenis Ordner "Produkte" wird dorthin kopiert).
+# text.txt = Deutsch (von Leni), text.en.txt = Englisch (von Claude übersetzt), Fotos 1.jpg, 2.jpg, ...
+import json, re as _re
+CONTENT = pathlib.Path(__file__).resolve().parent.parent / "content"
+LEGACY = json.loads((CONTENT / "legacy.json").read_text(encoding="utf-8")) if (CONTENT / "legacy.json").exists() else {}
+FIELDS = ["Kurztext", "Preise", "Beschreibung", "Material", "Pflege"]
+LABELS = {"de": {"Preise": "Preisliste", "Beschreibung": "Beschreibung", "Material": "Material", "Pflege": "Pflege"},
+          "en": {"Preise": "Price List", "Beschreibung": "Description", "Material": "Material", "Pflege": "Care"}}
+PHOTO = _re.compile(r"^(\d+)\.(jpe?g|png|webp|heic)$", _re.I)
+
+
+def parse_text(path):
+    d = {"Name": "", "Status": ""}
+    cur = None
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        m = _re.match(r"^\s*(Name|Status|Kurztext|Preise|Beschreibung|Material|Pflege)\s*:\s*(.*)$", line)
+        if m:
+            cur = m.group(1)
+            d[cur] = m.group(2).strip()
+            continue
+        if cur in FIELDS:
+            d[cur] = (d.get(cur, "") + "\n" + line).strip("\n")
+    return {k: v.strip() for k, v in d.items()}
+
+
+def slugify(t):
+    t = t.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+    return _re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def desc_html(L, d):
+    out = []
+    if d.get("Kurztext"):
+        out.append(f"<p>{e(d['Kurztext']).replace(chr(10), '<br>')}</p>")
+    for k in ["Preise", "Beschreibung", "Material", "Pflege"]:
+        lines = [x.strip() for x in d.get(k, "").splitlines() if x.strip()]
+        if lines:
+            out.append(f"<p><strong>{LABELS[L][k]}</strong></p>" + "".join(f"<p>{e(x)}</p>" for x in lines))
+    return "\n".join(out)
+
+
+def process_photos(folder, slug):
+    """Fotos verkleinern: site/img/<slug>/<n>.jpg (groß) und <n>-t.webp (quadratisch, für den Shop)."""
+    files = sorted((f for f in folder.iterdir() if PHOTO.match(f.name)), key=lambda f: int(PHOTO.match(f.name).group(1)))
+    if not files:
+        return None
+    from PIL import Image, ImageOps
+    try:
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+    except ImportError:
+        pass
+    outdir = OUT / "img" / slug
+    outdir.mkdir(parents=True, exist_ok=True)
+    big, thumbs = [], []
+    for k, f in enumerate(files, 1):
+        im = ImageOps.exif_transpose(Image.open(f))
+        has_alpha = im.mode in ("RGBA", "LA") or "transparency" in im.info
+        im = im.convert("RGBA" if has_alpha else "RGB")
+        im.thumbnail((1600, 1600))
+        name = f"{k}.webp" if has_alpha else f"{k}.jpg"
+        im.save(outdir / name, quality=82)
+        t = im.copy()
+        t.thumbnail((600, 600))
+        sq = Image.new("RGBA", (600, 600), (0, 0, 0, 0))
+        sq.paste(t, ((600 - t.width) // 2, (600 - t.height) // 2), t if t.mode == "RGBA" else None)
+        sq.save(outdir / f"{k}-t.webp", quality=85)
+        big.append(("local", f"img/{slug}/{name}"))
+        thumbs.append(("local", f"img/{slug}/{k}-t.webp"))
+    return {"front": thumbs[0], "back": thumbs[1] if len(thumbs) > 1 else thumbs[0], "gallery": big}
+
+
+def load_products():
+    items = []
+    base = CONTENT / "produkte"
+    if not base.exists():
+        return items
+    for folder in sorted(base.iterdir()):
+        if not folder.is_dir() or folder.name.startswith(("_", ".")) or not (folder / "text.txt").exists():
+            continue
+        de = parse_text(folder / "text.txt")
+        en = parse_text(folder / "text.en.txt") if (folder / "text.en.txt").exists() else de
+        leg = LEGACY.get(folder.name)
+        slug = leg["slug"] if leg else slugify(en.get("Name") or folder.name)
+        pics = process_photos(folder, slug)
+        if not pics and leg:
+            pics = {"front": ("legacy", leg["front"]), "back": ("legacy", leg["back"]), "gallery": [("legacy", x) for x in leg["gallery"]]}
+        if not pics:
+            print("  ! ohne Fotos übersprungen:", folder.name)
+            continue
+        items.append({"slug": slug, "name": {"de": de.get("Name") or folder.name, "en": en.get("Name") or de.get("Name") or folder.name},
+                      "desc": {"de": desc_html("de", de), "en": desc_html("en", en)},
+                      "soldout": "ausverkauft" in de.get("Status", "").lower(), **pics})
+    return items
+
+
+PRODUCTS = None
+
+
+def src(ref, r):
+    kind, path = ref
+    return img(path) if kind == "legacy" else r + path
+
+
 def pname(L, name):
     if L == "en":
         return name
@@ -100,13 +205,13 @@ T = {
             quote="„With passion for art and craftsmanship, our design label creates innovative dog accessories that optimally meet the needs of dogs. Hand illustrated machine embroidery adds aesthetics and uniqueness to a practical design. Every Product is handmade in Austria with high-quality and lots of love!“",
             ph=("Name", "Email", "Type your message"), send="Send", sent="Your email program is opening. If not, write to office@barko.at",
             imprint_h="IMPRINT", t_shop="Shop", t_about="About", t_themes="THEMES", t_contact="Contact", t_imprint="Imprint",
-            menu="Menu", prev="Previous image", next="Next image"),
+            menu="Menu", soldout="Sold out", prev="Previous image", next="Next image"),
  "de": dict(nav=[("shop/", "Shop"), ("about/", "Über uns"), ("contact/", "Kontakt")],
             other="EN", imprint="Impressum", enter="Enter", back="Zurück", request="Anfragen",
             quote="„Mit Leidenschaft für Kunst und Handwerk entwirft unser Designlabel innovative Hundeaccessoires, die optimal auf die Bedürfnisse von Hunden abgestimmt sind. Handillustrierte Maschinenstickerei verleiht praktischem Design Ästhetik und Einzigartigkeit. Jedes Produkt wird in Österreich in hochwertiger Qualität und mit viel Liebe handgefertigt!“",
             ph=("Name", "E-Mail", "Deine Nachricht"), send="Senden", sent="Dein E-Mail-Programm öffnet sich. Falls nicht, schreib an office@barko.at",
             imprint_h="IMPRESSUM", t_shop="Shop", t_about="Über uns", t_themes="MOTIVE", t_contact="Kontakt", t_imprint="Impressum",
-            menu="Menü", prev="Vorheriges Bild", next="Nächstes Bild"),
+            menu="Menü", soldout="Ausverkauft", prev="Vorheriges Bild", next="Nächstes Bild"),
 }
 
 BURGER = '<svg class="burger" viewBox="0 0 23.3 15" aria-hidden="true"><g fill="#CD2587"><path d="M1.4,3.4c2.3,0,4.5,0.1,6.8,0.2c1.1,0.1,2.2,0.1,3.3,0.1c0.5,0,1.2,0,1.7-0.2c0.5-0.1,0.9-0.4,1.4-0.6 c-0.3,0.1-0.5,0.1-0.8,0.2C15,2.9,16,3.5,17.1,3.5c1.2,0,2.3-0.1,3.5,0c0.8,0.1,1.6-0.2,1.8-1c0.2-0.7-0.2-1.7-1-1.8 c-1-0.1-2-0.3-2.9-0.3c-0.4,0-0.7,0.1-1.1,0.1c-0.3,0-0.6-0.1-1-0.1C15.7,0.2,14.9,0,14.2,0c-0.8,0-1.4,0.6-2.1,0.6 c-1.8,0.1-3.6,0-5.3-0.2C5,0.3,3.2,0.4,1.4,0.4C-0.5,0.4-0.5,3.4,1.4,3.4L1.4,3.4z"/><path d="M1.1,8.6c0.9,0.2,1.8,0.1,2.6,0c0.8,0,1.6-0.1,2.4-0.2c0.9,0,1.8,0,2.8,0c0.8,0.1,1.5,0.3,2.3,0.4 c1.4,0.1,2.9,0.2,4.4,0.2c1.6-0.1,3.2-0.3,4.8-0.3c1.9,0,1.9-3,0-3c-3,0-6,0.4-9,0.1C10.7,5.9,10,5.6,9.3,5.6 C8.5,5.5,7.7,5.5,6.9,5.5c-0.8,0-1.6,0.1-2.4,0.1c-0.5,0-0.9,0-1.4,0.1c-0.4,0-0.8,0.1-1.1,0.1C0.1,5.3-0.7,8.2,1.1,8.6L1.1,8.6z"/><path d="M2.6,14.7c1.5-0.5,3-0.9,4.6-0.5c1.6,0.4,3.1,0.6,4.7,0.7c1.8,0.2,3.5,0,5.2-0.3c1.6-0.2,3.2-0.1,4.8-0.1 c1.9,0,1.9-3,0-3c-1.6,0-3.2-0.1-4.8,0.1c-1.9,0.3-3.7,0.4-5.6,0.3c-0.8-0.1-1.6-0.1-2.4-0.3c-0.8-0.2-1.6-0.5-2.4-0.5 c-1.7-0.1-3.3,0.2-4.9,0.7C0,12.4,0.7,15.3,2.6,14.7L2.6,14.7z"/></g></svg>'
@@ -187,21 +292,29 @@ def build(L):
 </div>""", chrome=False))
 
     # Shop
+    global PRODUCTS
+    if PRODUCTS is None:
+        PRODUCTS = load_products()
+    so = t["soldout"]
+    r = "../../" if L == "de" else "../"
     items = "".join(
-        f'<div class="item"><div class="ic"><a class="front" href="../product/{s}/"><img src="{img(f)}" width="300" height="300" alt="{e(pname(L, n))}"></a>'
-        f'<a class="back" href="../product/{s}/" tabindex="-1"><img src="{img(b)}" width="300" height="300" alt="" loading="lazy"></a></div></div>'
-        for s, n, d, f, b, g in P)
+        f'<div class="item"><div class="ic"><a class="front" href="../product/{p["slug"]}/"><img src="{src(p["front"], r)}" width="300" height="300" alt="{e(p["name"][L])}"></a>'
+        f'<a class="back" href="../product/{p["slug"]}/" tabindex="-1"><img src="{src(p["back"], r)}" width="300" height="300" alt="" loading="lazy"></a>'
+        + (f'<span class="so">{so}</span>' if p["soldout"] else "") + '</div></div>'
+        for p in PRODUCTS)
     write(pre + "shop", page(L, "shop/", f"{t['t_shop']} – Barko – Designed for Dogs",
                              f'<div class="box shop"><div class="grid">{items}</div></div>', active="shop/"))
 
     # Products
-    for s, n, d, f, b, g in P:
-        name = pname(L, n)
-        slides = "".join(f'<div class="slide"><img src="{img(x)}" alt="{e(name)}"{"" if k == 0 else " loading=lazy"}></div>' for k, x in enumerate(g))
-        thumbs = "".join(f'<button type="button" aria-label="{k + 1}"><img src="{img(x)}" alt="" loading="lazy"></button>' for k, x in enumerate(g))
+    rp = "../../../" if L == "de" else "../../"
+    for p in PRODUCTS:
+        s, name, g = p["slug"], p["name"][L], p["gallery"]
+        slides = "".join(f'<div class="slide"><img src="{src(x, rp)}" alt="{e(name)}"{"" if k == 0 else " loading=lazy"}></div>' for k, x in enumerate(g))
+        thumbs = "".join(f'<button type="button" aria-label="{k + 1}"><img src="{src(x, rp)}" alt="" loading="lazy"></button>' for k, x in enumerate(g))
         arrows = (f'<button class="nav-arr prev" type="button" aria-label="{t["prev"]}">{ARROW_L}</button>'
                   f'<button class="nav-arr next" type="button" aria-label="{t["next"]}">{ARROW_R}</button>') if len(g) > 1 else ""
         subj = urllib.parse.quote(f"{t['request']}: {name}")
+        badge = f'<p class="so-p">{so}</p>' if p["soldout"] else ""
         body = f"""<div class="box prod">
  <div class="backw"><a class="back-btn" href="../../shop/">{t['back']}</a></div>
  <div class="cols">
@@ -210,8 +323,8 @@ def build(L):
    <div class="thumbs">{thumbs}</div>
   </div>
   <div class="col right">
-   <h1 class="ptitle">{e(name)}</h1>
-   <div class="pdesc">{DESC[L][d]}</div>
+   <h1 class="ptitle">{e(name)}</h1>{badge}
+   <div class="pdesc">{p["desc"][L]}</div>
    <a class="req" href="mailto:{MAIL}?subject={subj}">{t['request']}</a>
   </div>
  </div>
@@ -271,7 +384,7 @@ def build(L):
 
 if __name__ == "__main__":
     import shutil
-    for d in ("product", "de/product"):          # alte Produktseiten wegräumen
+    for d in ("product", "de/product", "img"):          # alte Produktseiten wegräumen
         shutil.rmtree(OUT / d, ignore_errors=True)
     build("en")
     build("de")

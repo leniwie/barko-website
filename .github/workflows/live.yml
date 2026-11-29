@@ -22,7 +22,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Website neu bauen
-        run: python3 build/build.py
+        run: |
+          python3 -m pip install -q --break-system-packages pillow pillow-heif
+          python3 build/build.py
 
       - name: Auf barko.at hochladen
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

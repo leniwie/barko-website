@@ -28,7 +28,7 @@ jobs:
         run: |
           sudo apt-get -qq install -y lftp >/dev/null
           lftp -u "${{ secrets.FTP_USERNAME }},${{ secrets.FTP_PASSWORD }}" "${{ secrets.FTP_SERVER }}" \
-            -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; cls -1 ${{ vars.FTP_ROOT || '/' }}; bye"
+            -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; cls -1 ${{ vars.FTP_ROOT || '/httpdocs/' }}; bye"
 
       - name: Nach barko.at/vorschau/ hochladen
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -38,4 +38,4 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           local-dir: ./site/
-          server-dir: ${{ vars.FTP_ROOT || '/' }}vorschau/
+          server-dir: ${{ vars.FTP_ROOT || '/httpdocs/' }}vorschau/

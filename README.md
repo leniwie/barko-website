@@ -13,4 +13,4 @@ Statische Website für barko.at (1:1-Nachbau der WordPress-Seite, Deutsch/Englis
 
 ## Einstellungen (Settings → Secrets and variables → Actions)
 - Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (von Hostech)
-- Variablen (optional): `FTP_ROOT` – Ordner am Server, in dem `wp-content` liegt (Standard `/`), `FTP_PROTOCOL` – `ftps` (Standard) oder `ftp`
+- Variablen (optional): `FTP_ROOT` – Ordner am Server, in dem `wp-content` liegt (Standard `/httpdocs/`), `FTP_PROTOCOL` – `ftps` (Standard) oder `ftp`

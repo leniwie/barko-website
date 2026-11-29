@@ -131,9 +131,10 @@ main{padding-top:86px}
 /* ---------- Tablet (Elementor breakpoint 1024) ---------- */
 @media (max-width:1024px){
   .box{max-width:1024px}
-  .hdr .box{flex-direction:row-reverse;padding:0 20px;height:76px;align-items:center}
+  .hdr .box{flex-direction:row;padding:0 20px;height:76px;align-items:center}
   .hdr .nav{display:none}
-  .toggle{display:flex;margin-left:auto}
+  .toggle{display:flex;margin-left:auto;order:2}
+  .logo{order:1}
   .logo{padding-right:0;align-items:center}
   main{padding-top:76px}
   .item{width:50%}

@@ -1,0 +1,41 @@
+# Lädt die Website bei jeder Änderung nach barko.at/vorschau/ hoch.
+# Die echte Seite (barko.at) bleibt dabei unverändert.
+name: Vorschau
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ftp-vorschau
+  cancel-in-progress: false
+
+jobs:
+  vorschau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Website neu bauen
+        run: python3 build/build.py
+
+      - name: Vorschau nicht in Google anzeigen
+        run: |
+          find site -name index.html -exec sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8"><meta name="robots" content="noindex">|' {} +
+
+      - name: FTP-Ordner anzeigen (nur zur Kontrolle)
+        continue-on-error: true
+        run: |
+          sudo apt-get -qq install -y lftp >/dev/null
+          lftp -u "${{ secrets.FTP_USERNAME }},${{ secrets.FTP_PASSWORD }}" "${{ secrets.FTP_SERVER }}" \
+            -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; cls -1 ${{ vars.FTP_ROOT || '/httpdocs/' }}; bye"
+
+      - name: Nach barko.at/vorschau/ hochladen
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./site/
+          server-dir: ${{ vars.FTP_ROOT || '/httpdocs/' }}vorschau/

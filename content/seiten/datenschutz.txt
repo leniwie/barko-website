@@ -1,0 +1,35 @@
+## Datenschutzerklärung
+
+Der Schutz deiner Daten ist uns wichtig. Hier erfährst du, welche Daten beim Besuch von barko.at verarbeitet werden. Grundlage sind die Datenschutz-Grundverordnung (DSGVO) und das österreichische Datenschutzgesetz (DSG).
+
+## Verantwortlich
+
+Magdalena Wallner, BARKO
+Zeinlhofergasse 6/15, 1050 Wien
+office@barko.at
+
+## Besuch der Website
+
+Beim Aufruf der Seite übermittelt dein Browser automatisch technische Daten an unseren Hosting-Anbieter (hosttech GmbH): IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem. Diese Daten werden in Server-Logfiles gespeichert, um den sicheren und stabilen Betrieb der Website zu gewährleisten, und nach kurzer Zeit gelöscht. Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).
+
+## Keine Cookies
+
+Diese Website setzt keine Cookies und verwendet keine Tracking- oder Werbedienste. Schriften und Bilder werden direkt von unserem eigenen Server geladen.
+
+## Besucherstatistik
+
+Um zu sehen, wie viele Menschen unsere Seite besuchen, verwenden wir GoatCounter (goatcounter.com). GoatCounter setzt keine Cookies, speichert keine IP-Adressen und erstellt keine Nutzerprofile. Erfasst werden nur anonyme Angaben wie aufgerufene Seite, verweisende Website, Browsertyp, Bildschirmgröße und Land. Ein Rückschluss auf deine Person ist nicht möglich. Rechtsgrundlage ist unser berechtigtes Interesse an einer datensparsamen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO).
+
+## Anfragen per E-Mail
+
+Wenn du uns über das Kontaktformular oder den Button „Anfragen“ schreibst, öffnet sich dein eigenes E-Mail-Programm. Die Website selbst speichert dabei nichts. Deine Nachricht und deine Kontaktdaten verwenden wir nur, um deine Anfrage zu beantworten, und löschen sie, sobald sie nicht mehr gebraucht werden, sofern keine gesetzlichen Aufbewahrungspflichten bestehen (Art. 6 Abs. 1 lit. b DSGVO).
+
+## Instagram
+
+Auf unserer Seite findest du einen Link zu unserem Instagram-Profil. Es handelt sich um einen einfachen Link, es werden keine Daten an Instagram übertragen, solange du ihn nicht anklickst. Nach dem Klick gilt die Datenschutzerklärung von Meta.
+
+## Deine Rechte
+
+Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreib uns dazu einfach an office@barko.at. Wenn du glaubst, dass die Verarbeitung deiner Daten gegen das Datenschutzrecht verstößt, kannst du dich bei der Österreichischen Datenschutzbehörde beschweren (dsb.gv.at).
+
+Stand: November 2026

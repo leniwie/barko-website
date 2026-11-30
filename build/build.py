@@ -11,6 +11,8 @@ IMG = "https://barko.at/wp-content/uploads/"
 if "--img" in sys.argv:
     IMG = sys.argv[sys.argv.index("--img") + 1]
 MAIL = "office@barko.at"
+SITE = "https://barko.at/"   # Adresse der Live-Seite (für Google, Teilen-Vorschau, Sitemap)
+STATS = "barko"            # GoatCounter-Code (barko.goatcounter.com), zählt nur auf barko.at
 e = lambda s: html.escape(s, quote=True)
 
 # ---------------------------------------------------------------- data
@@ -165,6 +167,7 @@ def load_products():
             continue
         items.append({"slug": slug, "name": {"de": de.get("Name") or folder.name, "en": en.get("Name") or de.get("Name") or folder.name},
                       "desc": {"de": desc_html("de", de), "en": desc_html("en", en)},
+                      "short": {"de": de.get("Kurztext", ""), "en": en.get("Kurztext", "") or de.get("Kurztext", "")},
                       "soldout": "ausverkauft" in de.get("Status", "").lower(), **pics})
     return items
 
@@ -209,13 +212,15 @@ T = {
             quote="„With passion for art and craftsmanship, our design label creates innovative dog accessories that optimally meet the needs of dogs. Hand illustrated machine embroidery adds aesthetics and uniqueness to a practical design. Every Product is handmade in Austria with high-quality and lots of love!“",
             ph=("Name", "Email", "Type your message"), send="Send", sent="Your email program is opening. If not, write to office@barko.at",
             imprint_h="IMPRINT", t_shop="Shop", t_about="About", t_themes="THEMES", t_contact="Contact", t_imprint="Imprint",
-            menu="Menu", soldout="Sold out", prev="Previous image", next="Next image"),
+            menu="Menu", privacy="Privacy", soldout="Sold out",
+            desc="BARKO – designer dog accessories from Vienna. Hand-illustrated embroidery, practical design, made in Austria.", prev="Previous image", next="Next image"),
  "de": dict(nav=[("shop/", "Shop"), ("about/", "Über uns"), ("contact/", "Kontakt")],
             other="EN", imprint="Impressum", enter="Enter", back="Zurück", request="Anfragen",
             quote="„Mit Leidenschaft für Kunst und Handwerk entwirft unser Designlabel innovative Hundeaccessoires, die optimal auf die Bedürfnisse von Hunden abgestimmt sind. Handillustrierte Maschinenstickerei verleiht praktischem Design Ästhetik und Einzigartigkeit. Jedes Produkt wird in Österreich in hochwertiger Qualität und mit viel Liebe handgefertigt!“",
             ph=("Name", "E-Mail", "Deine Nachricht"), send="Senden", sent="Dein E-Mail-Programm öffnet sich. Falls nicht, schreib an office@barko.at",
             imprint_h="IMPRESSUM", t_shop="Shop", t_about="Über uns", t_themes="MOTIVE", t_contact="Kontakt", t_imprint="Impressum",
-            menu="Menü", soldout="Ausverkauft", prev="Vorheriges Bild", next="Nächstes Bild"),
+            menu="Menü", privacy="Datenschutz", soldout="Ausverkauft",
+            desc="BARKO – Hundeaccessoires aus Wien. Handillustrierte Stickerei, durchdachtes Design, gefertigt in Österreich.", prev="Vorheriges Bild", next="Nächstes Bild"),
 }
 
 BURGER = '<svg class="burger" viewBox="0 0 23.3 15" aria-hidden="true"><g fill="#CD2587"><path d="M1.4,3.4c2.3,0,4.5,0.1,6.8,0.2c1.1,0.1,2.2,0.1,3.3,0.1c0.5,0,1.2,0,1.7-0.2c0.5-0.1,0.9-0.4,1.4-0.6 c-0.3,0.1-0.5,0.1-0.8,0.2C15,2.9,16,3.5,17.1,3.5c1.2,0,2.3-0.1,3.5,0c0.8,0.1,1.6-0.2,1.8-1c0.2-0.7-0.2-1.7-1-1.8 c-1-0.1-2-0.3-2.9-0.3c-0.4,0-0.7,0.1-1.1,0.1c-0.3,0-0.6-0.1-1-0.1C15.7,0.2,14.9,0,14.2,0c-0.8,0-1.4,0.6-2.1,0.6 c-1.8,0.1-3.6,0-5.3-0.2C5,0.3,3.2,0.4,1.4,0.4C-0.5,0.4-0.5,3.4,1.4,3.4L1.4,3.4z"/><path d="M1.1,8.6c0.9,0.2,1.8,0.1,2.6,0c0.8,0,1.6-0.1,2.4-0.2c0.9,0,1.8,0,2.8,0c0.8,0.1,1.5,0.3,2.3,0.4 c1.4,0.1,2.9,0.2,4.4,0.2c1.6-0.1,3.2-0.3,4.8-0.3c1.9,0,1.9-3,0-3c-3,0-6,0.4-9,0.1C10.7,5.9,10,5.6,9.3,5.6 C8.5,5.5,7.7,5.5,6.9,5.5c-0.8,0-1.6,0.1-2.4,0.1c-0.5,0-0.9,0-1.4,0.1c-0.4,0-0.8,0.1-1.1,0.1C0.1,5.3-0.7,8.2,1.1,8.6L1.1,8.6z"/><path d="M2.6,14.7c1.5-0.5,3-0.9,4.6-0.5c1.6,0.4,3.1,0.6,4.7,0.7c1.8,0.2,3.5,0,5.2-0.3c1.6-0.2,3.2-0.1,4.8-0.1 c1.9,0,1.9-3,0-3c-1.6,0-3.2-0.1-4.8,0.1c-1.9,0.3-3.7,0.4-5.6,0.3c-0.8-0.1-1.6-0.1-2.4-0.3c-0.8-0.2-1.6-0.5-2.4-0.5 c-1.7-0.1-3.3,0.2-4.9,0.7C0,12.4,0.7,15.3,2.6,14.7L2.6,14.7z"/></g></svg>'
@@ -234,7 +239,10 @@ def write(rel, content):
     p.write_text(content, encoding="utf-8")
 
 
-def page(L, rel, title, body, active=None, chrome=True):
+PAGES = []
+
+
+def page(L, rel, title, body, active=None, chrome=True, desc=None, image=None):
     """rel: path of this page relative to the language root ('' for home)."""
     full = ("de/" if L == "de" else "") + rel
     depth = full.count("/")
@@ -242,6 +250,9 @@ def page(L, rel, title, body, active=None, chrome=True):
     home = r + ("de/" if L == "de" else "")
     other = r + ("" if L == "de" else "de/") + rel
     t = T[L]
+    desc = " ".join((desc or t["desc"]).split())[:300]
+    image = image or SITE + "img/og.jpg"
+    PAGES.append(full)
     en_href = r + rel
     de_href = r + "de/" + rel
     sw = (f'<div class="lsw"><a href="{de_href}" hreflang="de"{" class=on" if L == "de" else ""}>DE</a>'
@@ -253,8 +264,14 @@ def page(L, rel, title, body, active=None, chrome=True):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}{full}">
+<link rel="alternate" hreflang="en" href="{SITE}{rel}"><link rel="alternate" hreflang="de" href="{SITE}de/{rel}"><link rel="alternate" hreflang="x-default" href="{SITE}{rel}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BARKO">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}{full}"><meta property="og:image" content="{e(image)}">
+<meta property="og:locale" content="{'de_AT' if L == 'de' else 'en_US'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{img('2022/08/dog-copy-100x100.png')}">
-<link rel="alternate" hreflang="en" href="{r}{rel}"><link rel="alternate" hreflang="de" href="{r}de/{rel}">
 <link rel="stylesheet" href="{r}assets/barko.css?v={ASSET_V}">
 </head>
 <body>
@@ -275,7 +292,7 @@ def page(L, rel, title, body, active=None, chrome=True):
     ftr = f"""</main>
 <footer class="ftr">
  <img src="{img('2023/10/5-300x198.png')}" width="300" height="198" alt="">
- <div class="fl"><a href="{home}impressum/">{t['imprint']}</a><a href="https://www.instagram.com/barko.at/" target="_blank" rel="noopener">Instagram</a></div>
+ <div class="fl"><a href="{home}impressum/">{t['imprint']}</a><a href="{home}datenschutz/">{t['privacy']}</a><a href="https://www.instagram.com/barko.at/" target="_blank" rel="noopener">Instagram</a></div>
 </footer>
 <script src="{r}assets/barko.js?v={ASSET_V}"></script>
 </body>
@@ -333,7 +350,9 @@ def build(L):
   </div>
  </div>
 </div>"""
-        write(pre + "product/" + s, page(L, f"product/{s}/", f"{name} – Barko – Designed for Dogs", body))
+        ogi = src(g[0], SITE) if g else None
+        write(pre + "product/" + s, page(L, f"product/{s}/", f"{name} – Barko – Designed for Dogs", body,
+                                         desc=p["short"][L] or None, image=ogi))
 
     # About (Kapitel aus content/about/<NN Name>/text.txt, text.en.txt, 1.jpg)
     ra = "../../" if L == "de" else "../"
@@ -413,6 +432,20 @@ def build(L):
 </div>"""
     write(pre + "impressum", page(L, "impressum/", f"{t['t_imprint']} – Barko – Designed for Dogs", body))
 
+    # Datenschutz (content/seiten/datenschutz.txt bzw. datenschutz.en.txt; "## " = Überschrift)
+    f = CONTENT / "seiten" / ("datenschutz.en.txt" if L == "en" else "datenschutz.txt")
+    html = []
+    for block in f.read_text(encoding="utf-8-sig").strip().split("\n\n"):
+        block = block.strip()
+        if block.startswith("## "):
+            html.append(f"<h{2 if not html else 3}>{e(block[3:])}</h{2 if not html else 3}>")
+        elif block:
+            lines = [e(x) for x in block.split("\n")]
+            lines = [x.replace(e(MAIL), f'<a href="mailto:{MAIL}">{e(MAIL)}</a>').replace("dsb.gv.at", '<a href="https://www.dsb.gv.at/" target="_blank" rel="noopener">dsb.gv.at</a>') for x in lines]
+            html.append("<p>" + "<br>".join(lines) + "</p>")
+    body = '<div class="box privacy">' + "".join(html) + "</div>"
+    write(pre + "datenschutz", page(L, "datenschutz/", f"{t['privacy']} – Barko – Designed for Dogs", body))
+
 
 if __name__ == "__main__":
     import shutil
@@ -420,4 +453,18 @@ if __name__ == "__main__":
         shutil.rmtree(OUT / d, ignore_errors=True)
     build("en")
     build("de")
+    # Sitemap + robots.txt für Google (die Vorschau überschreibt robots.txt mit "Disallow")
+    urls = "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in sorted(set(PAGES)) if "themes" not in u)
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
+    # Vorschaubild zum Teilen (WhatsApp, Instagram …): Logo auf Barko-Rosa
+    og = OUT / "img" / "og.jpg"
+    if not og.exists():
+        from PIL import Image
+        bg = Image.new("RGB", (1200, 630), "#E7B0CB")
+        logo = Image.open(OUT / "assets" / "logo.png").convert("RGBA")
+        logo = logo.resize((700, round(700 * logo.height / logo.width)))
+        bg.paste(logo, ((1200 - logo.width) // 2, (630 - logo.height) // 2), logo)
+        og.parent.mkdir(parents=True, exist_ok=True)
+        bg.save(og, quality=88)
     print("built into", OUT)

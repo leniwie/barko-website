@@ -76,3 +76,13 @@ if (location.protocol === 'file:') {
     }, fade ? 2600 : 450);
   });
 })();
+
+/* Besucherstatistik ohne Cookies (GoatCounter) – zählt nur auf der echten Seite barko.at, nicht in der Vorschau */
+(function () {
+  if (!/(^|\.)barko\.at$/.test(location.hostname)) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://barko.goatcounter.com/count');
+  document.body.appendChild(s);
+})();

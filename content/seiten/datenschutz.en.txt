@@ -1,0 +1,35 @@
+## Privacy Policy
+
+Protecting your data matters to us. This page explains which data is processed when you visit barko.at, in line with the General Data Protection Regulation (GDPR) and the Austrian Data Protection Act (DSG).
+
+## Controller
+
+Magdalena Wallner, BARKO
+Zeinlhofergasse 6/15, 1050 Vienna, Austria
+office@barko.at
+
+## Visiting the website
+
+When you open the site, your browser automatically sends technical data to our hosting provider (hosttech GmbH): IP address, date and time, page requested, browser and operating system. This data is stored in server log files to keep the website secure and stable, and is deleted after a short time. The legal basis is our legitimate interest (Art. 6(1)(f) GDPR).
+
+## No cookies
+
+This website sets no cookies and uses no tracking or advertising services. Fonts and images are loaded directly from our own server.
+
+## Visitor statistics
+
+To see how many people visit our site, we use GoatCounter (goatcounter.com). GoatCounter sets no cookies, stores no IP addresses and creates no user profiles. Only anonymous information is recorded, such as the page visited, referring website, browser type, screen size and country. It cannot be used to identify you. The legal basis is our legitimate interest in privacy-friendly audience measurement (Art. 6(1)(f) GDPR).
+
+## Requests by email
+
+When you write to us via the contact form or the "Request" button, your own email program opens. The website itself stores nothing. We use your message and contact details only to answer your request and delete them once they are no longer needed, unless legal retention periods apply (Art. 6(1)(b) GDPR).
+
+## Instagram
+
+Our site links to our Instagram profile. This is a plain link: no data is sent to Instagram unless you click it. After clicking, Meta's privacy policy applies.
+
+## Your rights
+
+You have the right to access, rectification, erasure, restriction of processing, data portability and objection. Just write to office@barko.at. If you believe the processing of your data violates data protection law, you can lodge a complaint with the Austrian Data Protection Authority (dsb.gv.at).
+
+Last updated: November 2026

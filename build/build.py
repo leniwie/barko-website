@@ -182,9 +182,16 @@ def load_products():
 PRODUCTS = None
 
 
+import hashlib as _h
+
+
 def src(ref, r):
     kind, path = ref
-    return img(path) if kind == "legacy" else r + path
+    if kind == "legacy":
+        return img(path)
+    f = OUT / path                       # Versionsnummer, damit neue Fotos sofort sichtbar sind
+    v = _h.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else ""
+    return r + path + (f"?v={v}" if v else "")
 
 
 import hashlib as _h

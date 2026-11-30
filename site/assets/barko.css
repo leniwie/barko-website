@@ -168,3 +168,25 @@ body>.lsw{position:fixed;top:14px}
 /* Ausverkauft-Hinweis */
 .so{position:absolute;top:12px;left:12px;z-index:2;font-family:Loni,sans-serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#fff;background:#CC2587;border-radius:20px;padding:5px 12px;pointer-events:none}
 .so-p{display:inline-block;margin:-8px 0 16px;font-family:Loni,sans-serif;font-size:17px;letter-spacing:3px;text-transform:uppercase;color:#E144A0;background:#fff;border-radius:20px;padding:5px 14px}
+/* ---------- About (neu, 4 Kapitel) ---------- */
+.about2{padding:30px 0 0;position:relative}
+.ch{padding:40px 0}
+.ch-row{display:flex;align-items:center;gap:60px;padding:0 20px}
+.ch.flip .ch-row{flex-direction:row-reverse}
+.ch-pic{flex:0 0 44%}
+.ch-pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:33px}
+.ch-txt{flex:1}
+.ch-no{margin:0;font-family:Loni,sans-serif;font-size:76px;line-height:1;letter-spacing:2.9px;color:#fff}
+.ch-h{margin:14px 0 6px;font-family:Loni,sans-serif;font-size:30px;font-weight:100;line-height:37px;letter-spacing:.5px;text-transform:uppercase;color:#fff}
+.ch-s{margin:0 0 22px;font-family:Loni,sans-serif;font-size:20px;letter-spacing:3px;text-transform:uppercase;color:#CC2587}
+.ch-t{max-width:460px;font-family:"Noto Sans",sans-serif;font-size:15px;line-height:1.7;color:#fff}
+.ch-t p{margin:0 0 .9rem}
+.ch-dogos{text-align:center;opacity:.19;margin:10px 0 -60px}
+.ch-dogos img{width:450px;max-width:80%}
+@media (max-width:767px){
+  .ch{padding:24px 0}
+  .ch-row,.ch.flip .ch-row{flex-direction:column;gap:22px;padding:0 15px;align-items:stretch}
+  .ch-pic{flex:none}
+  .ch-no{font-size:56px}
+  .ch-h{font-size:26px;line-height:32px}
+}

@@ -331,18 +331,36 @@ def build(L):
 </div>"""
         write(pre + "product/" + s, page(L, f"product/{s}/", f"{name} – Barko – Designed for Dogs", body))
 
-    # About
-    q = e(t["quote"])
-    body = f"""<section class="about-d"><div class="box row">
- <div class="c1"><img src="{img('2023/10/magdalena-crop-234x300.jpg')}" width="234" height="300" alt=""></div>
- <div class="c2"><div class="quote"><p><span>{q}</span></p></div>
-  <div class="dogos"><img src="{img('elementor/thumbs/dogos-qgrkzxvyos0zlt71b8zeze7vq57lz1qnr1m9sultgg.png')}" width="550" height="432" alt=""></div></div>
-</div></section>
-<section class="about-m">
- <div class="img"><img src="{img('2023/10/magdalena-crop-234x300.jpg')}" width="234" height="300" alt=""></div>
- <div class="txt"><div class="quote"><p><span>{q}</span></p></div>
-  <div class="dogos"><img src="{img('elementor/thumbs/dogos-qgrkzxvyos0zlt71b8zeze7vq57lz1qnr1m9sultgg.png')}" width="550" height="432" alt=""></div></div>
-</section>"""
+    # About (Kapitel aus content/about/<NN Name>/text.txt, text.en.txt, 1.jpg)
+    ra = "../../" if L == "de" else "../"
+    chapters = []
+    for k, folder in enumerate(sorted(p for p in (CONTENT / "about").iterdir() if p.is_dir()) if (CONTENT / "about").exists() else []):
+        tf = folder / ("text.en.txt" if L == "en" and (folder / "text.en.txt").exists() else "text.txt")
+        raw = tf.read_text(encoding="utf-8-sig")
+        get = lambda key: (_re.search(rf"^{key}:\s*(.*)$", raw, _re.M) or [None, ""])[1].strip()
+        text = raw.split("Text:", 1)[1].strip() if "Text:" in raw else ""
+        text = "".join(f"<p>{e(x.strip())}</p>" for x in text.split("\n\n") if x.strip() and not x.strip().startswith("("))
+        pic = next((f for f in sorted(folder.iterdir()) if PHOTO.match(f.name)), None)
+        img_html = ""
+        if pic:
+            from PIL import Image, ImageOps
+            try:
+                import pillow_heif
+                pillow_heif.register_heif_opener()
+            except ImportError:
+                pass
+            (OUT / "img" / "about").mkdir(parents=True, exist_ok=True)
+            out = OUT / "img" / "about" / f"{k + 1}.jpg"
+            if not out.exists():
+                im = ImageOps.exif_transpose(Image.open(pic)).convert("RGB")
+                im.thumbnail((1200, 1200))
+                im.save(out, quality=82)
+            img_html = f'<div class="ch-pic"><img src="{ra}img/about/{k + 1}.jpg" alt="{e(get("Überschrift"))}"{" loading=lazy" if k else ""}></div>'
+        chapters.append(f"""<section class="ch{' flip' if k % 2 else ''}"><div class="box ch-row">
+ {img_html}
+ <div class="ch-txt"><p class="ch-no">{k + 1:02d} /</p><h2 class="ch-h">{e(get("Überschrift"))}</h2><p class="ch-s">{e(get("Untertitel"))}</p><div class="ch-t">{text}</div></div>
+</div></section>""")
+    body = '<div class="about2">' + "".join(chapters) + '<div class="ch-dogos"><img src="' + img('elementor/thumbs/dogos-qgrkzxvyos0zlt71b8zeze7vq57lz1qnr1m9sultgg.png') + '" width="550" height="432" alt="" loading="lazy"></div></div>'
     write(pre + "about", page(L, "about/", f"{t['t_about']} – Barko – Designed for Dogs", body, active="about/"))
 
     # Themes

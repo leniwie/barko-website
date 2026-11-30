@@ -13,4 +13,5 @@
 - Quelle ist Lenis Ordner auf ihrem Mac: `/Users/C5379943/Library/CloudStorage/OneDrive-SAPSE/Dokumente/Barko/barkowebsite_ca/barko website/` (Unterordner `Produkte/`, `About/`).
 - Wenn Leni „neues Produkt“ o. ä. sagt: Ordner `Produkte/` nach `content/produkte/` übernehmen (Ordner mit `_` am Anfang ignorieren), für jede geänderte `text.txt` eine englische `text.en.txt` übersetzen, bauen, auf `main` pushen.
 - Fotos `1.jpg`, `2.jpg` … (1 = Shop-Bild, 2 = Bild beim Drüberfahren). `build.py` verkleinert sie (Pillow) nach `site/img/<slug>/`. Ohne Fotos werden die alten Fotos von barko.at verwendet (`content/legacy.json`).
+- About: Kapitel in `content/about/<NN Name>/` (text.txt DE, text.en.txt EN, 1.jpg). Fotos aus Lenis `About/`-Ordnern auswählen und als 1.jpg ablegen.
 - `Status: AUSVERKAUFT` in text.txt → Hinweis „Ausverkauft“, Anfrage bleibt möglich.

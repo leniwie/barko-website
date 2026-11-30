@@ -340,9 +340,11 @@ def build(L):
         get = lambda key: (_re.search(rf"^{key}:\s*(.*)$", raw, _re.M) or [None, ""])[1].strip()
         text = raw.split("Text:", 1)[1].strip() if "Text:" in raw else ""
         text = "".join(f"<p>{e(x.strip())}</p>" for x in text.split("\n\n") if x.strip() and not x.strip().startswith("("))
-        pic = next((f for f in sorted(folder.iterdir()) if PHOTO.match(f.name)), None)
+        pics = sorted((f for f in folder.iterdir() if PHOTO.match(f.name)), key=lambda f: int(PHOTO.match(f.name).group(1)))
+        anim = get("Animation").lower()
+        framed = get("Rahmen").lower() not in ("nein", "no")
         img_html = ""
-        if pic:
+        if pics:
             from PIL import Image, ImageOps
             try:
                 import pillow_heif
@@ -350,17 +352,25 @@ def build(L):
             except ImportError:
                 pass
             (OUT / "img" / "about").mkdir(parents=True, exist_ok=True)
-            out = OUT / "img" / "about" / f"{k + 1}.jpg"
-            if not out.exists():
-                im = ImageOps.exif_transpose(Image.open(pic)).convert("RGB")
-                im.thumbnail((1200, 1200))
-                im.save(out, quality=82)
-            img_html = f'<div class="ch-pic"><img src="{ra}img/about/{k + 1}.jpg" alt="{e(get("Überschrift"))}"{" loading=lazy" if k else ""}></div>'
+            tags = []
+            for j, pic in enumerate(pics, 1):
+                im = ImageOps.exif_transpose(Image.open(pic))
+                alpha = im.mode in ("RGBA", "LA", "P")
+                name = f"{k + 1}-{j}.{'webp' if alpha else 'jpg'}"
+                out = OUT / "img" / "about" / name
+                if not out.exists():
+                    im = im.convert("RGBA" if alpha else "RGB")
+                    im.thumbnail((1200, 1200))
+                    im.save(out, quality=82)
+                tags.append(f'<img src="{ra}img/about/{name}" alt="{e(get("Überschrift")) if j == 1 else ""}"{" loading=lazy" if k else ""}{" class=on" if j == 1 else ""}>')
+            mode = "fade" if anim.startswith(("über", "ueber", "fade")) else "flip"
+            data = f' data-anim="{mode}"' if len(pics) > 1 else ""
+            img_html = f'<div class="ch-pic{"" if framed else " free"}"{data}>' + "".join(tags) + "</div>"
         chapters.append(f"""<section class="ch{' flip' if k % 2 else ''}"><div class="box ch-row">
  {img_html}
  <div class="ch-txt"><p class="ch-no">{k + 1:02d} /</p><h2 class="ch-h">{e(get("Überschrift"))}</h2><p class="ch-s">{e(get("Untertitel"))}</p><div class="ch-t">{text}</div></div>
 </div></section>""")
-    body = '<div class="about2">' + "".join(chapters) + '<div class="ch-dogos"><img src="' + img('elementor/thumbs/dogos-qgrkzxvyos0zlt71b8zeze7vq57lz1qnr1m9sultgg.png') + '" width="550" height="432" alt="" loading="lazy"></div></div>'
+    body = '<div class="about2">' + "".join(chapters) + '</div>'
     write(pre + "about", page(L, "about/", f"{t['t_about']} – Barko – Designed for Dogs", body, active="about/"))
 
     # Themes

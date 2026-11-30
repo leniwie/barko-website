@@ -61,3 +61,18 @@ if (location.protocol === 'file:') {
   }
   items.forEach(function (el) { g.appendChild(el); });
 })();
+
+/* About: Daumenkino (schnell) bzw. Überblenden (langsam) für Kapitel mit mehreren Bildern */
+(function () {
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.ch-pic[data-anim]').forEach(function (box) {
+    var imgs = box.querySelectorAll('img'), i = 0;
+    if (imgs.length < 2 || still) return;
+    var fade = box.getAttribute('data-anim') === 'fade';
+    setInterval(function () {
+      imgs[i].classList.remove('on');
+      i = (i + 1) % imgs.length;
+      imgs[i].classList.add('on');
+    }, fade ? 2600 : 450);
+  });
+})();

@@ -190,3 +190,13 @@ body>.lsw{position:fixed;top:14px}
   .ch-no{font-size:56px}
   .ch-h{font-size:26px;line-height:32px}
 }
+.ch-pic{position:relative}
+.ch-pic[data-anim] img{position:absolute;inset:0;opacity:0}
+.ch-pic[data-anim] img:first-child{position:relative}
+.ch-pic[data-anim] img.on{opacity:1}
+.ch-pic[data-anim="fade"] img{transition:opacity 1.2s ease}
+.ch-pic[data-anim="fade"] img:first-child{opacity:0}
+.ch-pic[data-anim="fade"] img.on{opacity:1}
+.ch-pic.free img{aspect-ratio:auto;object-fit:contain;border-radius:0}
+.ch-pic[data-anim="fade"] img{object-fit:contain;background:#F8E2ED;padding:6%}
+@media (prefers-reduced-motion:reduce){.ch-pic[data-anim="fade"] img{transition:none}}

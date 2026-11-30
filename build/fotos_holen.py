@@ -38,3 +38,16 @@ for name, leg in legacy.items():
         ext = pathlib.Path(orig).suffix.lower()
         (folder / f"{n}{ext}").write_bytes(data)
     print(f"{name}: {n} Fotos")
+
+# Zusätzliche Einzelbilder (content/extra.json: {"Zielpfad im Repo": "Pfad unter wp-content/uploads"})
+extra = ROOT / "content/extra.json"
+if extra.exists():
+    for target, path in json.loads(extra.read_text(encoding="utf-8")).items():
+        t = ROOT / target
+        if t.exists():
+            continue
+        data = get(path)
+        if data:
+            t.parent.mkdir(parents=True, exist_ok=True)
+            t.write_bytes(data)
+            print("extra:", target)

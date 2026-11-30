@@ -177,6 +177,10 @@ def src(ref, r):
     return img(path) if kind == "legacy" else r + path
 
 
+import hashlib as _h
+ASSET_V = _h.md5(b"".join((OUT / "assets" / n).read_bytes() for n in ("barko.css", "barko.js"))).hexdigest()[:8]
+
+
 def pname(L, name):
     if L == "en":
         return name
@@ -251,7 +255,7 @@ def page(L, rel, title, body, active=None, chrome=True):
 <title>{e(title)}</title>
 <link rel="icon" href="{img('2022/08/dog-copy-100x100.png')}">
 <link rel="alternate" hreflang="en" href="{r}{rel}"><link rel="alternate" hreflang="de" href="{r}de/{rel}">
-<link rel="stylesheet" href="{r}assets/barko.css">
+<link rel="stylesheet" href="{r}assets/barko.css?v={ASSET_V}">
 </head>
 <body>
 """
@@ -273,7 +277,7 @@ def page(L, rel, title, body, active=None, chrome=True):
  <img src="{img('2023/10/5-300x198.png')}" width="300" height="198" alt="">
  <div class="fl"><a href="{home}impressum/">{t['imprint']}</a><a href="https://www.instagram.com/barko.at/" target="_blank" rel="noopener">Instagram</a></div>
 </footer>
-<script src="{r}assets/barko.js"></script>
+<script src="{r}assets/barko.js?v={ASSET_V}"></script>
 </body>
 </html>
 """

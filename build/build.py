@@ -144,7 +144,14 @@ def process_photos(folder, slug):
         sq.save(outdir / f"{k}-t.webp", quality=85)
         big.append(("local", f"img/{slug}/{name}"))
         thumbs.append(("local", f"img/{slug}/{k}-t.webp"))
-    return {"front": thumbs[0], "back": thumbs[1] if len(thumbs) > 1 else thumbs[0], "gallery": big}
+    # gleiche Fotos (z. B. 1 und 2 identisch) nur einmal in der Galerie zeigen
+    seen, gal = set(), []
+    for f, b in zip(files, big):
+        key = f.read_bytes()
+        if key not in seen:
+            seen.add(key)
+            gal.append(b)
+    return {"front": thumbs[0], "back": thumbs[1] if len(thumbs) > 1 else thumbs[0], "gallery": gal}
 
 
 def load_products():

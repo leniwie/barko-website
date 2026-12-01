@@ -12,6 +12,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content
+          git add content site/assets/wp
           git commit -m "Alte Produktfotos von barko.at übernommen" || echo "nichts neu"
           git push

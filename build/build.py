@@ -7,7 +7,7 @@ python3 build.py --img /wp-content/uploads/   -> for the live server, once the u
 import html, pathlib, sys, urllib.parse
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "site"
-IMG = "https://barko.at/wp-content/uploads/"
+IMG = "__WP__/"   # Bilder der alten Seite liegen jetzt selbst unter site/assets/wp/
 if "--img" in sys.argv:
     IMG = sys.argv[sys.argv.index("--img") + 1]
 MAIL = "office@barko.at"
@@ -290,8 +290,9 @@ def page(L, rel, title, body, active=None, chrome=True, desc=None, image=None):
 </head>
 <body>
 """
+    wp = lambda h: h.replace("__WP__/", r + "assets/wp/")
     if not chrome:
-        return head + sw + body + "\n</body>\n</html>\n"
+        return wp(head + sw + body + "\n</body>\n</html>\n")
     hdr = f"""<header class="hdr">
  {sw}
  <div class="box">
@@ -312,7 +313,7 @@ def page(L, rel, title, body, active=None, chrome=True, desc=None, image=None):
 </body>
 </html>
 """
-    return head + hdr + body + "\n" + ftr
+    return wp(head + hdr + body + "\n" + ftr)
 
 
 def build(L):

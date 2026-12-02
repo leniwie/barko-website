@@ -138,9 +138,9 @@ def process_photos(folder, slug):
         name = f"{k}.webp" if has_alpha else f"{k}.jpg"
         im.save(outdir / name, quality=82)
         t = im.copy()
-        t.thumbnail((600, 600))
-        sq = Image.new("RGBA", (600, 600), (0, 0, 0, 0))
-        sq.paste(t, ((600 - t.width) // 2, (600 - t.height) // 2), t if t.mode == "RGBA" else None)
+        t.thumbnail((1000, 1000))
+        sq = Image.new("RGBA", (1000, 1000), (0, 0, 0, 0))
+        sq.paste(t, ((1000 - t.width) // 2, (1000 - t.height) // 2), t if t.mode == "RGBA" else None)
         sq.save(outdir / f"{k}-t.webp", quality=85)
         big.append(("local", f"img/{slug}/{name}"))
         thumbs.append(("local", f"img/{slug}/{k}-t.webp"))

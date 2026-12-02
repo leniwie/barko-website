@@ -55,9 +55,9 @@ main{padding-top:86px}
 /* ---------- Shop grid ---------- */
 .shop{padding:10px 10px 0}
 .grid{display:flex;flex-wrap:wrap;margin:0 -10px}
-.item{width:33.3333%;padding:10px;display:flex;justify-content:center}
-.ic{position:relative;width:300px;max-width:100%}
-.ic img{display:block;width:300px;height:auto;aspect-ratio:1;object-fit:contain}
+.item{width:50%;padding:20px 10px;display:flex;justify-content:center}
+.ic{position:relative;width:460px;max-width:100%}
+.ic img{display:block;width:460px;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain}
 .ic .back{position:absolute;top:0;left:0;opacity:0}
 .ic:hover .back{opacity:1}.ic:hover .front{opacity:0}
 

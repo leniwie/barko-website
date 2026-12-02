@@ -334,8 +334,8 @@ def build(L):
     so = t["soldout"]
     r = "../../" if L == "de" else "../"
     items = "".join(
-        f'<div class="item"><div class="ic"><a class="front" href="../product/{p["slug"]}/"><img src="{src(p["front"], r)}" width="300" height="300" alt="{e(p["name"][L])}"></a>'
-        f'<a class="back" href="../product/{p["slug"]}/" tabindex="-1"><img src="{src(p["back"], r)}" width="300" height="300" alt="" loading="lazy"></a>'
+        f'<div class="item"><div class="ic"><a class="front" href="../product/{p["slug"]}/"><img src="{src(p["front"], r)}" width="460" height="460" alt="{e(p["name"][L])}"></a>'
+        f'<a class="back" href="../product/{p["slug"]}/" tabindex="-1"><img src="{src(p["back"], r)}" width="460" height="460" alt="" loading="lazy"></a>'
         + (f'<span class="so">{so}</span>' if p["soldout"] else "") + '</div></div>'
         for p in PRODUCTS)
     write(pre + "shop", page(L, "shop/", f"{t['t_shop']} – Barko – Designed for Dogs",
